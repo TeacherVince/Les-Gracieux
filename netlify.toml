@@ -165,3 +165,18 @@
   from = "/videos"
   to = "/videos.html"
   status = 200
+
+[[redirects]]
+  from = "/jeux-geometrie"
+  to = "/jeux-geometrie.html"
+  status = 200
+
+[[redirects]]
+  from = "/labycode"
+  to = "/labycode.html"
+  status = 200
+
+[[redirects]]
+  from = "/geoquest"
+  to = "/geoquest.html"
+  status = 200

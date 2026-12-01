@@ -19,8 +19,6 @@
   // valeur à "true".
   var EXERCICES_ENABLED = false;
 
-  var ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
-
   // Chaque branche a sa propre médiathèque dédiée (davantage de vidéos,
   // organisées par catégorie) : la carte "Vidéos" y renvoie toujours,
   // plutôt que vers la bibliothèque générale (videos.html).
@@ -89,7 +87,6 @@
             '</div>' +
             '<h3>Vidéos</h3>' +
             '<p>' + escapeHtml(mediatheque.desc) + '</p>' +
-            '<span class="card-arrow">' + ARROW + '</span>' +
           '</a>';
       } else {
         var hasVideos = (window.VIDEOS_DATA || []).some(function (v) { return v.category === branche; });
@@ -101,9 +98,39 @@
               '</div>' +
               '<h3>Vidéos</h3>' +
               '<p>Regarder les vidéos de cette matière.</p>' +
-              '<span class="card-arrow">' + ARROW + '</span>' +
             '</a>';
         }
+      }
+
+      // Raccourci direct vers la section Défis de la matière (Français
+      // ou Mathématiques uniquement, ce sont les 2 seules branches avec
+      // des défis pour l'instant).
+      if (branche === "Français") {
+        cards +=
+          '<a href="defis.html#defis-francais" class="card">' +
+            '<div class="card-icon icon-blue">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>' +
+            '</div>' +
+            '<h3>Défis Français</h3>' +
+            '<p>Des jeux et exercices pour s\'entraîner en français.</p>' +
+          '</a>';
+      } else if (branche === "Mathématiques") {
+        cards +=
+          '<a href="defis.html#defis-mathematiques" class="card">' +
+            '<div class="card-icon icon-blue">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>' +
+            '</div>' +
+            '<h3>Défis Maths</h3>' +
+            '<p>Des jeux et exercices pour s\'entraîner en mathématiques.</p>' +
+          '</a>';
+        cards +=
+          '<a href="jeux-geometrie.html" class="card">' +
+            '<div class="card-icon icon-gold">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h8M15 9h6M9 9v6M15 15h6M3 15h8M15 3v6M9 15v6"/></svg>' +
+            '</div>' +
+            '<h3>Jeux de géométrie</h3>' +
+            '<p>LabyCode et GeoQuest : se repérer et s\'orienter en jouant.</p>' +
+          '</a>';
       }
 
       var hasExercices = EXERCICES_ENABLED && ["QCM_DATA", "BLANKS_DATA", "TF_DATA"].some(function (key) {
@@ -117,7 +144,6 @@
             '</div>' +
             '<h3>Exercices</h3>' +
             '<p>S\'entraîner avec des exercices autocorrectifs.</p>' +
-            '<span class="card-arrow">' + ARROW + '</span>' +
           '</a>';
       }
 

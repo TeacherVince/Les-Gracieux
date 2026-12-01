@@ -40,7 +40,7 @@
   window.SITE_PAGES = [
     { title: "Accueil", url: "index.html", description: "Informations de la semaine, devoirs et portail du site." },
     { title: "Objectifs", url: "objectifs.html", description: "Les compétences visées cette année, matière par matière." },
-    { title: "Branches", url: "branches.html", description: "Arts, français, mathématiques, Sciences & Histoire : documents par matière." },
+    { title: "Branches", url: "branches.html", description: "Arts, Français, Mathématiques, Sciences & Histoire : documents par matière." },
     { title: "Arts", url: "art.html", description: "Documents et ressources de la branche Arts." },
     { title: "Français", url: "francais.html", description: "Documents et ressources de la branche Français." },
     { title: "Mathématiques", url: "mathematiques.html", description: "Documents et ressources de la branche Mathématiques." },
@@ -48,6 +48,9 @@
     { title: "Vidéos", url: "videos.html", description: "Les 4 médiathèques et les vidéos ponctuelles à regarder." },
     { title: "Médiathèque Français", url: "francais-mediatheque.html", description: "Grammaire, conjugaison, orthographe, vocabulaire en vidéo." },
     { title: "Médiathèque Mathématiques", url: "mathematiques-mediatheque.html", description: "Numération, calcul, mesures, géométrie en vidéo." },
+    { title: "Jeux de géométrie", url: "jeux-geometrie.html", description: "LabyCode et GeoQuest : se repérer, s'orienter et changer de point de vue en jouant." },
+    { title: "LabyCode", url: "labycode.html", description: "Construis un labyrinthe, explore-le et retrouve la sortie dans le noir grâce à ton code." },
+    { title: "GeoQuest", url: "geoquest.html", description: "Retrouve sur le plan d'où le photographe mystérieux a pris sa photo." },
     { title: "Médiathèque Arts", url: "arts-mediatheque.html", description: "Musique, image, création, expression en vidéo." },
     { title: "Médiathèque Sciences & Histoire", url: "sciences-histoire-mediatheque.html", description: "Découvertes, exploration, temps et inventions en vidéo." },
     { title: "Infos pratiques", url: "infos-pratiques.html", description: "Horaire, agenda, piscine et gym, documents, contacts, FAQ." }
