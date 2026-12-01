@@ -69,11 +69,6 @@ window.CETTE_SEMAINE_DATA = {
       text: "Lundi : prendre ses affaires de gym"
     },
     {
-      type: "defi",
-      text: "Défi des 30 prépositions !",
-      link: "francais.html#defi-30-prepositions"
-    },
-    {
       type: "divers",
       text: "Nouvelle vidéo ajoutée : La musique à la Préhistoire !",
       link: "sciences-histoire-mediatheque.html#video-sciences-42"
@@ -82,18 +77,16 @@ window.CETTE_SEMAINE_DATA = {
 
   devoirs: {
     mardi: [
-      "Fiche révision français (fourre rouge)",
-      "Réviser les livrets (concours)"
+      "Fiche français - révision",
+      "Piscine !"
     ],
-    mercredi: [
-      "Allemand : voc p.16 par cœur"
-    ],
+    mercredi: [],
     jeudi: [
-      "Fiche français n°9"
+      { text: "Test géométrie → Aide-mémoire", test: true },
+      "Fiche exercice - La Préhistoire"
     ],
     vendredi: [
-      "Fiche maths n°9 recto/verso",
-      { text: "Concours : les livrets 1, 2, 3, 5, 9, 10", test: true }
+      "Fiche français n°11"
     ]
   }
 };
