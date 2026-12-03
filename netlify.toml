@@ -177,6 +177,19 @@
   status = 200
 
 [[redirects]]
-  from = "/geoquest"
-  to = "/geoquest.html"
+  from = "/photocite"
+  to = "/photocite.html"
   status = 200
+
+# ancien nom du jeu : on renvoie vers PhotoCité
+[[redirects]]
+  from = "/geoquest"
+  to = "/photocite.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/geoquest.html"
+  to = "/photocite.html"
+  status = 301
+  force = true

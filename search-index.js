@@ -48,9 +48,9 @@
     { title: "Vidéos", url: "videos.html", description: "Les 4 médiathèques et les vidéos ponctuelles à regarder." },
     { title: "Médiathèque Français", url: "francais-mediatheque.html", description: "Grammaire, conjugaison, orthographe, vocabulaire en vidéo." },
     { title: "Médiathèque Mathématiques", url: "mathematiques-mediatheque.html", description: "Numération, calcul, mesures, géométrie en vidéo." },
-    { title: "Jeux de géométrie", url: "jeux-geometrie.html", description: "LabyCode et GeoQuest : se repérer, s'orienter et changer de point de vue en jouant." },
+    { title: "Jeux de géométrie", url: "jeux-geometrie.html", description: "LabyCode et PhotoCité : se repérer, s'orienter et changer de point de vue en jouant." },
     { title: "LabyCode", url: "labycode.html", description: "Construis un labyrinthe, explore-le et retrouve la sortie dans le noir grâce à ton code." },
-    { title: "GeoQuest", url: "geoquest.html", description: "Retrouve sur le plan d'où le photographe mystérieux a pris sa photo." },
+    { title: "PhotoCité", url: "photocite.html", description: "Retrouve sur le plan d'où le photographe mystérieux a pris sa photo." },
     { title: "Médiathèque Arts", url: "arts-mediatheque.html", description: "Musique, image, création, expression en vidéo." },
     { title: "Médiathèque Sciences & Histoire", url: "sciences-histoire-mediatheque.html", description: "Découvertes, exploration, temps et inventions en vidéo." },
     { title: "Infos pratiques", url: "infos-pratiques.html", description: "Horaire, agenda, piscine et gym, documents, contacts, FAQ." }

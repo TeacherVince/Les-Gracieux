@@ -129,7 +129,7 @@
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h8M15 9h6M9 9v6M15 15h6M3 15h8M15 3v6M9 15v6"/></svg>' +
             '</div>' +
             '<h3>Jeux de géométrie</h3>' +
-            '<p>LabyCode et GeoQuest : se repérer et s\'orienter en jouant.</p>' +
+            '<p>LabyCode et PhotoCité : se repérer et s\'orienter en jouant.</p>' +
           '</a>';
       }
 
