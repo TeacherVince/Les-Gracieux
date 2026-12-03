@@ -13,6 +13,7 @@
   <symbol id="i-back" viewBox="0 0 48 48"><path d="M24 41 L40 23 H30 V7 H18 V23 H8 Z" fill="currentColor"/></symbol>
   <symbol id="i-left" viewBox="0 0 48 48"><path d="M36 38 V24 A10 10 0 0 0 26 14 H18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M6 14 L19 4 V24 Z" fill="currentColor"/></symbol>
   <symbol id="i-right" viewBox="0 0 48 48"><path d="M12 38 V24 A10 10 0 0 1 22 14 H30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M42 14 L29 4 V24 Z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 48 48"><path d="M10 14h28M10 24h28M10 34h28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
   <symbol id="i-pause" viewBox="0 0 48 48"><rect x="12" y="10" width="8" height="28" rx="2" fill="currentColor"/><rect x="28" y="10" width="8" height="28" rx="2" fill="currentColor"/></symbol>
   <symbol id="i-home" viewBox="0 0 48 48"><path d="M8 24 L24 9 L40 24 M13 20 V39 H35 V20" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-lock" viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="20" rx="4" fill="currentColor"/><path d="M16 21 V15 A8 8 0 0 1 32 15 V21" fill="none" stroke="currentColor" stroke-width="4.5"/></symbol>
@@ -29,9 +30,6 @@
 
   <header id="hud" hidden>
     <div class="chip" id="hudLabel"></div>
-    <div class="hudBtns">
-      <button class="icon" id="btnPause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
-    </div>
   </header>
   <div id="bubble" hidden role="status" aria-live="polite"></div>
   <div id="actions"></div>
@@ -42,6 +40,7 @@
     <button class="ctl back" data-cmd="B" aria-label="Reculer"><svg><use href="#i-back"/></svg><span>Reculer</span></button>
   </nav>
 
+  <button id="btnMenu" class="menu-btn" hidden aria-label="Menu"><svg><use href="#i-menu"/></svg><span>Menu</span></button>
   <section id="screen"></section>
   <div id="modal" hidden><div class="card" role="dialog" aria-modal="true"></div></div>
   <div id="toast" role="status" aria-live="polite"></div>

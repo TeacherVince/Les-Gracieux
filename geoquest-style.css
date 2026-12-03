@@ -129,3 +129,26 @@ select { font: inherit; font-size: 16px; min-height: 46px; border-radius: 10px; 
 .stars span { font-size: 14px; color: var(--ink2); margin-left: 4px; }
 .stars.big i { width: 24px; height: 24px; }
 a.btn { text-decoration: none; }
+
+/* Photo plus grande et agrandissable */
+.panels { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.zoomable { cursor: zoom-in; } .zoomable:hover { box-shadow: 0 12px 34px rgba(36,50,74,.32); }
+.zoomhint { display: block; font-weight: 500; font-size: 13px; color: var(--ink2); }
+.polaroid.big { transform: none; width: 100%; } .polaroid.big canvas { width: 100%; }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) { .panels { grid-template-columns: 1fr; } }
+
+/* Finitions : carnet de détective, polaroïd qui se développe, transitions */
+.enter { animation: enter .32s ease-out both; }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+.notebook { background: #fffdf6; border-radius: 14px; padding: 26px 12px 10px; position: relative; box-shadow: 0 10px 28px rgba(36,50,74,.18), inset 0 0 0 1px #ece3cf; transform: rotate(.4deg); }
+.notebook::before { content: ""; position: absolute; left: 18px; right: 18px; top: 8px; height: 12px; background: radial-gradient(circle at 6px 6px, #8a93a6 0 3.5px, transparent 4px) 0 0 / 26px 12px repeat-x; opacity: .9; }
+.nb-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px 6px; border-bottom: 2px dashed #e4ddcc; margin-bottom: 6px; }
+.nb-head span { font-weight: 800; font-size: 16px; color: var(--navy); letter-spacing: .01em; }
+.nb-head small { color: var(--ink2); font-size: 13px; }
+.develop canvas { animation: develop 1.6s ease-out both; }
+@keyframes develop { 0% { filter: brightness(1.9) saturate(0) contrast(.6) blur(2px); } 60% { filter: brightness(1.15) saturate(.7) blur(0); } 100% { filter: none; } }
+.polaroid { transition: transform .25s, box-shadow .25s; }
+.polaroid figcaption { font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", var(--font); font-weight: 700; }
+.plates i { position: relative; }
+.plates i::after { content: ""; position: absolute; inset: 3px 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.bar { background: linear-gradient(180deg, #2b3a56, var(--navy)); box-shadow: 0 2px 10px rgba(0,0,0,.2); }

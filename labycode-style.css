@@ -190,3 +190,18 @@ select, input[type=text] { font: inherit; font-size: 16px; min-height: 46px; bor
 @media (max-width: 600px) and (orientation: portrait) { #inset { top: 168px; width: 40vw; height: 40vw; } }
 #poly { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s; }
 a.btn { text-decoration: none; }
+
+/* Bouton Menu, en bas à droite pendant le jeu */
+.menu-btn { position: absolute; right: 10px; bottom: calc(14px + var(--safe-b)); width: 58px; height: 58px; border-radius: 16px; border: 2px solid rgba(244,232,204,.55); background: rgba(26,18,13,.82); color: var(--parch); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; z-index: 6; }
+.menu-btn svg { width: 26px; height: 26px; } .menu-btn span { font-size: 11px; font-weight: 600; }
+.card .btn.restart { background: var(--torch); border-color: #a9461f; box-shadow: 0 4px 0 #a9461f; color: #fff; font-size: 20px; min-height: 62px; }
+.sound-toggle { width: 100%; margin-top: 6px; background: #fff; }
+.sound-toggle.on { background: #e3f2ee; border-color: var(--jade); box-shadow: 0 4px 0 var(--jade2); color: var(--jade2); }
+.mcode { margin-top: 14px; font-size: 15px; color: var(--ink2); } .mcode summary { cursor: pointer; }
+@media (max-height: 560px) and (orientation: landscape) { .menu-btn { right: 250px; } }
+
+.unis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.uni { border: 3px solid #e6dcc4; border-radius: 16px; background: #fff; padding: 8px 8px 12px; text-align: left; display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
+.uni canvas { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; display: block; margin-bottom: 6px; image-rendering: pixelated; }
+.uni b { font-size: 19px; padding: 0 4px; } .uni small { color: var(--ink2); font-size: 15px; padding: 0 4px; }
+.uni.on { border-color: var(--jade); box-shadow: 0 0 0 3px rgba(47,125,109,.3); }
