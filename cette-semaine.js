@@ -66,27 +66,23 @@ window.CETTE_SEMAINE_DATA = {
   infos: [
     {
       type: "materiel",
-      text: "Lundi : prendre ses affaires de gym"
-    },
-    {
-      type: "divers",
-      text: "Nouvelle vidéo ajoutée : La musique à la Préhistoire !",
-      link: "sciences-histoire-mediatheque.html#video-sciences-42"
+      text: "Lundi : prendre ses affaires de gym"
     }
   ],
 
   devoirs: {
     mardi: [
-      "Fiche français - révision",
-      "Piscine !"
+      { text: "ETA Allemand", test: true },
+      "Fiche français n°12"
     ],
-    mercredi: [],
+    mercredi: [
+      { text: "TS Recette de cuisine", test: true }
+    ],
     jeudi: [
-      { text: "Test géométrie → Aide-mémoire", test: true },
-      "Fiche exercice - La Préhistoire"
+      "Lecture « Cœur de lion » + questions"
     ],
     vendredi: [
-      "Fiche français n°11"
+      { text: "Concours livrets !!!", test: true }
     ]
   }
 };
