@@ -23,11 +23,4 @@
                réviser" (exercices, fiches à retravailler).
    ======================================================================= */
 
-window.DOCUMENTS_DATA = [
-  {
-    category: "Fiches",
-    title: "Fiche d'observation (exemple)",
-    description: "Document d'exemple à remplacer par tes propres fiches.",
-    file: "exemple-sciences-histoire.pdf"
-  }
-];
+window.DOCUMENTS_DATA = [];
