@@ -165,31 +165,3 @@
   from = "/videos"
   to = "/videos.html"
   status = 200
-
-[[redirects]]
-  from = "/jeux-geometrie"
-  to = "/jeux-geometrie.html"
-  status = 200
-
-[[redirects]]
-  from = "/labycode"
-  to = "/labycode.html"
-  status = 200
-
-[[redirects]]
-  from = "/photocite"
-  to = "/photocite.html"
-  status = 200
-
-# ancien nom du jeu : on renvoie vers PhotoCité
-[[redirects]]
-  from = "/geoquest"
-  to = "/photocite.html"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/geoquest.html"
-  to = "/photocite.html"
-  status = 301
-  force = true
