@@ -131,6 +131,16 @@
             '<h3>Jeux de géométrie</h3>' +
             '<p>LabyCode et PhotoCité : se repérer et s\'orienter en jouant.</p>' +
           '</a>';
+        // Défi des livrets (application Google externe, ouverte dans un
+        // nouvel onglet).
+        cards +=
+          '<a href="https://script.google.com/macros/s/AKfycbyaJVlZheVHTY3VkXEiHiEbMo8tUSp3RBBh0FZjObLWysewnLj8nTeQqH9wFMqsbLRj/exec" class="card" target="_blank" rel="noopener">' +
+            '<div class="card-icon icon-gold">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5"/><path d="M16 6h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4v3h-4z"/></svg>' +
+            '</div>' +
+            '<h3>Défi des livrets ↗</h3>' +
+            '<p>S\'entraîner aux livrets en ligne et relever le défi.</p>' +
+          '</a>';
       }
 
       var hasExercices = EXERCICES_ENABLED && ["QCM_DATA", "BLANKS_DATA", "TF_DATA"].some(function (key) {
