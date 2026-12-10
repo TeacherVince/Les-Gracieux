@@ -66,7 +66,7 @@ window.CETTE_SEMAINE_DATA = {
   infos: [
     {
       type: "materiel",
-      text: "Lundi : prendre ses affaires de gym\nMardi : piscine, prendre ses affaires"
+      text: "Lundi : prendre ses affaires de gym"
     },
     {
       type: "defi",
@@ -81,7 +81,7 @@ window.CETTE_SEMAINE_DATA = {
   ],
 
   devoirs: {
-    mardi: [],
+    mardi: ["Piscine : prendre ses affaires"],
     mercredi: [],
     jeudi: [
       "Français : fiche sur le passé composé",
