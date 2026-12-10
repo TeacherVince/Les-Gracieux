@@ -47,41 +47,55 @@ window.COMMENTS_DATA = [
     videoId: "video-sciences-2",
     name: "Mattia",
     text: "Incroyable 🤯😱",
-    seed: 20
+    seed: 21
   },
   {
     id: "comment-jora-video-art-16",
     videoId: "video-art-16",
     name: "Jora",
     text: "J'aime la video 👍👍😆😝",
-    seed: 19
+    seed: 20
   },
   {
     id: "comment-alex-video-art-13",
     videoId: "video-art-13",
     name: "alex",
     text: "Incroyable!!!",
-    seed: 23
+    seed: 24
   },
   {
     id: "comment-micaela-video-art-29",
     videoId: "video-art-29",
     name: "Micaela",
     text: "Trop cool😉",
-    seed: 8
+    seed: 9
   },
   {
     id: "comment-micaela-video-art-10",
     videoId: "video-art-10",
     name: "Micaela",
     text: "Impressionnant 😲",
-    seed: 4
+    seed: 5
   },
   {
     id: "comment-gabriel-video-sciences-39",
     videoId: "video-sciences-39",
     name: "Gabriel",
     text: "Trop stylé",
-    seed: 2
+    seed: 12
+  },
+  {
+    id: "comment-alexandre-video-sciences-8",
+    videoId: "video-sciences-8",
+    name: "Alexandre",
+    text: "J'adore l'espace !",
+    seed: 9
+  },
+  {
+    id: "comment-alexandre-video-sciences-21",
+    videoId: "video-sciences-21",
+    name: "Alexandre",
+    text: "incroyable",
+    seed: 8
   }
 ];

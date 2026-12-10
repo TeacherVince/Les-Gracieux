@@ -44,6 +44,7 @@
     { title: "Arts", url: "art.html", description: "Documents et ressources de la branche Arts." },
     { title: "Français", url: "francais.html", description: "Documents et ressources de la branche Français." },
     { title: "Mathématiques", url: "mathematiques.html", description: "Documents et ressources de la branche Mathématiques." },
+    { title: "Fiches de mathématiques", url: "mathematiques-fiches.html", description: "Les fiches de mathématiques à visionner et à télécharger : tables de multiplication…" },
     { title: "Sciences & Histoire", url: "sciences-histoire.html", description: "Documents et ressources de la branche Sciences & Histoire." },
     { title: "Vidéos", url: "videos.html", description: "Les 4 médiathèques et les vidéos ponctuelles à regarder." },
     { title: "Médiathèque Français", url: "francais-mediatheque.html", description: "Grammaire, conjugaison, orthographe, vocabulaire en vidéo." },

@@ -156,3 +156,52 @@ a.btn { text-decoration: none; }
 /* Accueil : trois boutons discrets, comme LabyCode */
 .home .foot { margin-top: 18px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .home .foot .btn.ghost { background: rgba(23,34,58,.55); color: #fff; border-color: rgba(255,255,255,.55); box-shadow: none; text-decoration: none; backdrop-filter: blur(3px); }
+
+/* Correctif smartphone : la barre d'action reste toujours visible */
+.bar, .dock { flex: none; }
+.dock { position: relative; z-index: 5; }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1000px) {
+  .panels { grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px; overflow: hidden; }
+  .game .polaroid { width: min(100%, 520px, 40dvh); }
+  .game .polaroid figcaption { font-size: 14px; padding-top: 2px; }
+  .game .zoomhint { font-size: 12px; }
+  .mapcol .mapwrap { min-height: 150px; }
+  .notebook { padding: 22px 10px 8px; }
+  .legend { font-size: 12px; gap: 2px 10px; }
+  .dock { gap: 8px; padding: 8px 10px calc(8px + var(--safe-b)); }
+  .dock .msg { font-size: 15px; min-height: 0; }
+  .dock .btn { min-height: 48px; padding: 8px 14px; font-size: 16px; }
+}
+@media (max-width: 420px) {
+  #rotL, #rotR { font-size: 0; gap: 0; padding: 8px 12px; }
+  #rotL svg, #rotR svg { width: 28px; height: 28px; }
+}
+@media (max-height: 720px) and (max-width: 1000px) and (orientation: portrait) {
+  .game .polaroid { width: min(100%, 520px, 30dvh); padding: 6px 6px 2px; }
+  .game .zoomhint { display: none; }
+  .game .bar { padding: 6px 12px; }
+  .game .bar h2 small { display: none; }
+  .game .bar h2 { font-size: 20px; }
+  .nb-head small { display: none; }
+  .mapcol .mapwrap { min-height: 120px; }
+}
+
+/* Smartphone à l'horizontale : barre d'action sur le côté */
+.game { height: 100%; height: 100dvh; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto minmax(0, 1fr); }
+  .game .bar { grid-column: 1 / -1; padding: 4px 10px; }
+  .game .bar .icon { width: 40px; height: 40px; }
+  .game .bar h2 { font-size: 17px; }
+  .game .bar h2 small { display: none; }
+  .game .panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 10px; padding: 8px; overflow: hidden; }
+  .game .polaroid { width: auto; max-height: 100%; padding: 6px 6px 2px; align-self: center; }
+  .game .polaroid canvas { width: auto; height: calc(100dvh - 120px); max-width: 100%; }
+  .game .zoomhint, .nb-head small, .legend { display: none; }
+  .notebook { padding: 20px 8px 6px; }
+  .mapcol .mapwrap { min-height: 0; }
+  .game .dock { flex-direction: column; flex-wrap: nowrap; justify-content: center; border-top: 0; border-left: 2px solid var(--line); padding: 8px 10px calc(8px + var(--safe-b)); padding-right: calc(10px + env(safe-area-inset-right, 0px)); overflow-y: auto; }
+  .game .dock .msg { font-size: 14px; flex-basis: auto; }
+  .game .dock .btn { width: 100%; min-height: 46px; padding: 6px 10px; font-size: 15px; }
+  .game #rotL, .game #rotR { font-size: 15px; gap: 6px; }
+}

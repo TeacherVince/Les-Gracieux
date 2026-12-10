@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Symétrix — tests du moteur</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; background: #F4F3EF; color: #1D1B26; }
+h1 { margin: 0 0 6px; font-size: 26px; }
+#sum { font-size: 18px; font-weight: 600; margin: 10px 0 18px; }
+#sum.ok { color: #166534; } #sum.bad { color: #9A3412; }
+ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; max-width: 980px; }
+li { background: #fff; border: 1px solid #E4E1EA; border-radius: 10px; padding: 8px 12px; display: flex; gap: 10px; }
+li b { min-width: 46px; }
+li.ok b { color: #166534; } li.bad { border-color: #EA580C; } li.bad b { color: #9A3412; }
+li small { color: #5B5870; margin-left: auto; }
+li .err { color: #9A3412; display: block; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Symétrix · tests du moteur géométrique</h1>
+<p>Cette page vérifie les calculs (réflexions, validation des constructions, générateur de défis) indépendamment de l'affichage.</p>
+<div id="sum">Tests en cours…</div>
+<ul id="list"></ul>
+<script src="symetrix-engine.js"></script>
+<script src="symetrix-tests.js"></script>
+<script>
+(function () {
+  var res = window.SymTests.run();
+  var bad = res.filter(function (r) { return !r.ok; });
+  var sum = document.getElementById('sum');
+  sum.textContent = (res.length - bad.length) + ' / ' + res.length + ' tests réussis' + (bad.length ? ' : ' + bad.length + ' en échec' : '');
+  sum.className = bad.length ? 'bad' : 'ok';
+  var ul = document.getElementById('list');
+  res.forEach(function (r) {
+    var li = document.createElement('li');
+    li.className = r.ok ? 'ok' : 'bad';
+    var b = document.createElement('b'); b.textContent = r.ok ? 'OK' : 'ÉCHEC'; li.appendChild(b);
+    var span = document.createElement('span'); span.textContent = r.name;
+    if (!r.ok) { var e = document.createElement('span'); e.className = 'err'; e.textContent = r.error; span.appendChild(e); }
+    li.appendChild(span);
+    var sm = document.createElement('small'); sm.textContent = r.ms + ' ms'; li.appendChild(sm);
+    ul.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

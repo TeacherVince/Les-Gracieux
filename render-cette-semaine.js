@@ -47,7 +47,7 @@
 
   var TYPES = {
     sortie:   { label: "Sorties & événements", icon: "bus", color: "icon-green" },
-    divers:   { label: "Divers", icon: "sparkle", color: "icon-blue" },
+    divers:   { label: "Nouveauté", icon: "sparkle", color: "icon-blue" },
     defi:     { label: "Défi des élèves", icon: "trophy", color: "icon-violet" },
     materiel: { label: "À prévoir", icon: "bag", color: "icon-gold" },
     info:     { label: "Infos", icon: "info", color: "icon-neutral" }
@@ -78,7 +78,11 @@
       return '<span class="week-item-line">' + escapeHtml(line) + '</span>';
     }).join("");
     if (item.link) {
-      textHtml = '<a class="week-item-link" href="' + escapeHtml(item.link) + '">' + textHtml + '</a>';
+      // Un lien vers un autre site (ex. le Défi des livrets) s'ouvre
+      // dans un nouvel onglet ; un lien vers une page du site, non.
+      var external = /^https?:\/\//.test(item.link);
+      textHtml = '<a class="week-item-link" href="' + escapeHtml(item.link) + '"' +
+        (external ? ' target="_blank" rel="noopener"' : '') + '>' + textHtml + '</a>';
     }
     return (
       '<div class="week-item">' +

@@ -66,23 +66,29 @@ window.CETTE_SEMAINE_DATA = {
   infos: [
     {
       type: "materiel",
-      text: "Lundi : prendre ses affaires de gym"
+      text: "Lundi : prendre ses affaires de gym\nMardi : piscine, prendre ses affaires"
+    },
+    {
+      type: "defi",
+      text: "Défi des livrets : les 6P de Morges-Est s'affrontent !",
+      link: "https://script.google.com/macros/s/AKfycbyaJVlZheVHTY3VkXEiHiEbMo8tUSp3RBBh0FZjObLWysewnLj8nTeQqH9wFMqsbLRj/exec"
+    },
+    {
+      type: "divers",
+      text: "Les jeux de géométrie !",
+      link: "jeux-geometrie.html"
     }
   ],
 
   devoirs: {
-    mardi: [
-      { text: "ETA Allemand", test: true },
-      "Fiche français n°12"
-    ],
-    mercredi: [
-      { text: "TS Recette de cuisine", test: true }
-    ],
+    mardi: [],
+    mercredi: [],
     jeudi: [
-      "Lecture « Cœur de lion » + questions"
+      "Français : fiche sur le passé composé",
+      { text: "Test de compréhension orale", test: true }
     ],
     vendredi: [
-      { text: "Concours livrets !!!", test: true }
+      { text: "Concours de conjugaison : passé composé", test: true }
     ]
   }
 };
