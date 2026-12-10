@@ -375,3 +375,34 @@ button { cursor: pointer; }
 
 .homebg, .home::before { pointer-events: none; }
 .homebg .hero.still .hero-body { animation: none; }
+
+/* Univers */
+.foot .univ { border-color: #c2711c !important; color: #8a4a10 !important; background: #fff6e8 !important; }
+.unigrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.unic { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px; border-radius: 18px; border: 3px solid var(--line); background: #fff; font-size: 18px; }
+.unic.on { border-color: var(--violet); box-shadow: 0 0 0 4px var(--violetbg); }
+.unic .uicons { display: flex; gap: 4px; }
+/* le personnage s'habille selon l'univers */
+.u-prehistoire .hero .cap { fill: #9a6a3c; }
+.u-prehistoire .hero .visor { fill: #7a4f2a; }
+.u-prehistoire .hero .body { fill: #b98a5a; stroke: #7a5530; }
+.u-prehistoire .hero .sleeve { fill: #a77a4c; }
+.u-prehistoire .hero .pack { fill: #8a5a34; stroke: #5e3c20; }
+.home.u-prehistoire .hero-big .cap { fill: #9a6a3c; }
+.home.u-prehistoire .hero-big .visor { fill: #7a4f2a; }
+.home.u-prehistoire .hero-big .capdot { fill: #e9d6b8; }
+.home.u-prehistoire .hero-big .body { fill: #b98a5a; }
+.home.u-prehistoire .hero-big .sleeve { stroke: #a77a4c; }
+.u-lune .hero .cap { fill: #f2f4f8; }
+.u-lune .hero .visor { fill: #e8b830; }
+.u-lune .hero .body { fill: #eef1f6; stroke: #9aa3b4; }
+.u-lune .hero .sleeve { fill: #dfe3ea; }
+.u-lune .hero .pack { fill: #9aa3b4; stroke: #6a7385; }
+.u-sport .hero .cap { fill: #f4c24a; }
+.u-sport .hero .visor { fill: #e2473a; }
+.u-sport .hero .body { fill: #2fa35a; stroke: #1d7a40; }
+.u-sport .hero .sleeve { fill: #2fa35a; }
+.u-sport .hero .pack { fill: #3f7fc4; stroke: #2c5fa8; }
+.home.u-lune .hero-big .cap { fill: #f2f4f8; } .home.u-lune .hero-big .visor { fill: #e8b830; } .home.u-lune .hero-big .body { fill: #eef1f6; } .home.u-lune .hero-big .sleeve { stroke: #dfe3ea; }
+.home.u-sport .hero-big .cap { fill: #f4c24a; } .home.u-sport .hero-big .visor { fill: #e2473a; } .home.u-sport .hero-big .body { fill: #2fa35a; } .home.u-sport .hero-big .sleeve { stroke: #2fa35a; }
+.unigrid { grid-template-columns: repeat(2, 1fr); }
