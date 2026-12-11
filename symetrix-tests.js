@@ -218,6 +218,46 @@
     ok(keys.size === ser.challenges.length);
   });
 
+  // --- Axéo : reconnaître les axes ---
+  var AX = root.AxeoEngine || (typeof require !== 'undefined' ? require('./axeo-engine.js') : null);
+  test('Axéo : nombre d\'axes des formes connues', function () {
+    var want = { carre: 4, carrePointe: 4, rectangle: 2, losange: 2, triIso: 1, triRectIso: 1, triQuel: 0, trapIso: 1, trapRect: 0, parallelo: 0, cerfVolant: 1, hexagone: 2, octogone: 4, maison: 1, croix: 4, fleche: 1 };
+    Object.keys(want).forEach(function (k) { eq(AX.axesOf(AX.SHAPES[k].lines).axes.length, want[k], k); });
+  });
+  test('Axéo : le rectangle n\'a pas d\'axe en diagonale', function () { eq(AX.axesOf(AX.SHAPES.rectangle.lines).axes.sort(), ['h:0', 'v:0']); });
+  test('Axéo : nombre d\'axes des lettres', function () {
+    var want = { A: 1, B: 1, C: 1, D: 1, E: 1, F: 0, H: 2, I: 2, K: 1, L: 0, M: 1, N: 0, O: 2, P: 0, S: 0, T: 1, U: 1, V: 1, W: 1, X: 2, Y: 1, Z: 0 };
+    Object.keys(want).forEach(function (k) { eq(AX.axesOf(AX.LETTERS[k]).axes.length, want[k], k); });
+  });
+  test('Axéo : un axe tracé par deux points quelconques', function () {
+    eq(AX.axisKeyFromPoints([3, 0], [3, 9]), 'v:3');
+    eq(AX.axisKeyFromPoints([0, 5], [7, 5]), 'h:5');
+    eq(AX.axisKeyFromPoints([2, 1], [6, 5]), AX.axisKeyFromPoints([9, 8], [4, 3]));
+    eq(AX.axisKeyFromPoints([1, 9], [4, 6]), 'a:10');
+    ok(AX.axisKeyFromPoints([0, 0], [2, 1]).indexOf('o:') === 0);
+  });
+  test('Axéo : correction juste, presque, fausse, aucun axe', function () {
+    var c = { axes: ['v:5', 'h:4'] };
+    ok(AX.check(c, ['h:4', 'v:5'], false).ok);
+    var p = AX.check(c, ['v:5'], false); ok(!p.ok); eq(p.missing, ['h:4']); eq(p.wrong, []);
+    var w = AX.check(c, ['v:5', 'd:1'], false); eq(w.wrong, ['d:1']);
+    ok(!AX.check(c, [], true).ok); ok(AX.check({ axes: [] }, [], true).ok);
+  });
+  test('Axéo : 50 séries par niveau, toutes les figures tiennent et ont le bon nombre d\'axes', function () {
+    for (var n = 1; n <= 5; n++) for (var k = 0; k < 50; k++) {
+      var ser = AX.makeSeries(AX.newCode(n));
+      eq(ser.challenges.length, 6);
+      ser.challenges.forEach(function (c) {
+        var b = c.bbox; ok(b.x0 >= 1 && b.y0 >= 1 && b.x1 <= AX.W - 1 && b.y1 <= AX.H - 1, 'hors du quadrillage');
+        eq(AX.axesOf(c.lines).axes.length, c.axes.length);
+      });
+    }
+  });
+  test('Axéo : un code Axéo ne lance pas Miroir, et inversement', function () {
+    var a = AX.newCode(3); eq(E.parseCode(a).game, 'axeo'); ok(E.makeSeries(a) === null);
+    ok(AX.makeSeries(E.newCode(2, 3)) === null);
+  });
+
   function run() {
     return tests.map(function (t) {
       var t0 = Date.now();

@@ -148,7 +148,8 @@ button.act-card:hover { border-color: var(--violet-line); box-shadow: 0 6px 24px
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { display: inline-block; width: 18px; height: 3px; }
 .board-svg { flex-grow: 1; min-height: 0; position: relative; margin-top: 6px; }
-.board-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.board-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { touch-action: manipulation; }
 .panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 .card .label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -276,3 +277,96 @@ body.night .act-card.trap .illu { background: #33231A; }
 body.night .soon-tag { background: #EEF0FF; color: #0F1226; }
 body.night .modal { background: rgba(0, 0, 0, 0.55); }
 body.night .code-form input { color: var(--ink); }
+
+/* ---------- Barre du haut : les boutons ne s'écrasent jamais ---------- */
+.topbar { overflow: hidden; }
+.topbar .btn, .topbar .logo, .topbar .pill { flex-shrink: 0; }
+@media (max-width: 860px) {
+  .topbar .dots { display: none; }
+}
+
+/* ---------- Téléphone en portrait ---------- */
+@media (max-width: 600px) and (orientation: portrait) {
+  .topbar { height: 54px; gap: 8px; }
+  .topbar .crumb { display: none; }
+  .topbar .btn:not(.icon-btn) { padding: 0 12px; }
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .panel .tools, .panel .feedback-wrap { grid-column: 1; }
+  .tool-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .tool { flex-direction: column; gap: 2px; font-size: 11px; min-height: 52px; padding: 4px 2px; }
+  .tool svg { width: 20px; height: 20px; }
+  .actions .row .btn, .actions .btn.big { font-size: 14px; min-height: 48px; }
+}
+
+/* ---------- Téléphone en paysage : quadrillage à gauche, outils à droite ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .topbar { height: 46px; gap: 10px; }
+  .topbar .crumb.series, .topbar .code-chip, .topbar .dots, .topbar .logo span { display: none; }
+  .topbar .btn { min-height: 38px; }
+  .topbar .icon-btn { width: 38px; height: 38px; }
+  .game-body { grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: minmax(0, 1fr); padding: 6px 10px 8px; gap: 8px; }
+  .board { padding: 6px 8px; }
+  .board-head { display: none; }
+  .board-svg { margin-top: 0; }
+  .panel { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+  .card { padding: 8px; }
+  .card .label { display: none; }
+  .tool-grid { margin-top: 0; gap: 5px; }
+  .tool { min-height: 40px; font-size: 12px; gap: 5px; }
+  .tool svg { width: 18px; height: 18px; }
+  .undo-row { margin-top: 5px; gap: 5px; }
+  .undo-row .btn { min-height: 38px; font-size: 13px; }
+  .disp-row { margin-top: 5px; }
+  .disp { min-height: 34px; font-size: 12px; }
+  .palette { margin-top: 5px; gap: 6px; }
+  .swatch { width: 38px; height: 38px; }
+  .tool-hint { display: none; }
+  .feedback { padding: 8px 10px; }
+  .feedback .t { font-size: 15px; }
+  .feedback p { font-size: 13px; }
+  .actions { margin-top: 0; display: flex; flex-direction: column; gap: 5px; }
+  .actions .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .actions .btn.big { min-height: 42px; font-size: 16px; }
+  .actions .row .btn { min-height: 38px; font-size: 12px; }
+}
+
+/* ---------- Écrans peu hauts : Vérifier et l'aide restent toujours visibles ---------- */
+@media (min-width: 901px) {
+  .panel .actions { position: sticky; bottom: 0; background: var(--bg); padding-top: 6px; }
+}
+@media (min-width: 901px) and (max-height: 900px) {
+  .panel:has(.feedback:not([hidden])) .tool-hint { display: none; }
+}
+
+
+/* ---------- Accueil : ambiance et histoire du laboratoire ---------- */
+.lab-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 38%, #1d2252 0%, #121634 55%, #0A0C1E 100%); }
+.lab-bg svg { width: 100%; height: 100%; display: block; }
+.lab-bg .beam { filter: drop-shadow(0 0 6px rgba(255, 209, 102, .6)); animation: beam 4.5s ease-in-out infinite; }
+.lab-bg .ghost { animation: ghost 4.5s ease-in-out infinite; }
+.lab-bg .stars circle { animation: twinkle 3.6s ease-in-out infinite; }
+.lab-bg .stars circle:nth-child(2n) { animation-delay: 1.2s; }
+.lab-bg .stars circle:nth-child(3n) { animation-delay: 2.1s; }
+@keyframes beam { 0%, 100% { opacity: .55 } 50% { opacity: 1 } }
+@keyframes ghost { 0%, 100% { opacity: .55 } 50% { opacity: 1 } }
+@keyframes twinkle { 0%, 100% { opacity: .25 } 50% { opacity: .95 } }
+body.reduce-motion .lab-bg * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .lab-bg * { animation: none !important; } }
+.lore-home { position: relative; z-index: 1; color: #EEF0FF; }
+.lore-home .btn:not(.primary) { background: rgba(23, 27, 54, .85); border-color: #3A4180; color: #EEF0FF; }
+.lore-home .hero h1 { color: #FFFFFF; text-shadow: 0 0 24px rgba(139, 92, 246, .55); }
+.lore-home .hero .sub { color: #FFD166; }
+.lore { max-width: 640px; margin: 18px auto 0; padding: 20px 24px; border-radius: 18px; background: rgba(15, 18, 38, .72); border: 1px solid #3A4180; font-size: 17px; line-height: 1.55; text-align: left; backdrop-filter: blur(3px); }
+.lore p { margin: 0 0 12px; }
+.lore p:last-child { margin-bottom: 0; }
+.lore b { color: #FFD166; font-weight: 600; }
+.lore-kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #C79BFF; font-weight: 700; }
+.lore-call { color: #BFE8FF; font-weight: 500; }
+.enter { text-align: center; margin-top: 24px; }
+.lore-home .code-form label { color: #B9BEE0; }
+.lore-home .code-form input { background: #171B36; border-color: #3A4180; color: #EEF0FF; }
+
+/* Menu des niveaux : l'ambiance du laboratoire reste visible (mode nuit) */
+body:not(.night) .lab-bg-menu { display: none; }
+.lab-bg-menu ~ .topbar, .lab-bg-menu ~ .menu { position: relative; z-index: 1; }
+body.night .lab-bg-menu ~ .topbar { background: rgba(18, 22, 52, .72); border-color: rgba(255, 255, 255, .1); }

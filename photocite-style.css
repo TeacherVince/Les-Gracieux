@@ -205,3 +205,10 @@ a.btn { text-decoration: none; }
   .game .dock .btn { width: 100%; min-height: 46px; padding: 6px 10px; font-size: 15px; }
   .game #rotL, .game #rotR { font-size: 15px; gap: 6px; }
 }
+
+/* Sous-menus : la ville reste visible derrière */
+.sheet.menu { background: linear-gradient(180deg, rgba(36,50,74,.45) 0%, rgba(23,34,58,.9) 100%); color: #fff; }
+.sheet.menu .bar { background: rgba(23,34,58,.8); }
+.sheet.menu .sheet-body h3 { color: #fff; }
+.sheet.menu .level, .sheet.menu .set label.line, .sheet.menu .uni { background: rgba(255,253,247,.95); color: var(--ink); }
+.sheet.menu .set label.line { color: var(--ink); }

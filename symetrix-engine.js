@@ -559,7 +559,10 @@
   // ---------------------------------------------------------------
   var LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ', DIGITS = '23456789';
   var PATTERNS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+  // Les codes courts couvrent tous les jeux du laboratoire : Miroir (niveaux 1 et 2) puis Axéo ('A', 5 séries).
+  var AXEO_SERIES_COUNT = 5;
   var COMBOS = []; [1, 2].forEach(function (l) { SERIES[l].forEach(function (s) { COMBOS.push([l, s.n]); }); });
+  for (var axn = 1; axn <= AXEO_SERIES_COUNT; axn++) COMBOS.push(['A', axn]);
   var CODE_SPACE = PATTERNS.length * 23 * 23 * 8 * 8;
   function encode(N) {
     var p = N % 6, rest = Math.floor(N / 6);
@@ -590,7 +593,7 @@
     var N = decode(code);
     if (N === null || N < 0) return null;
     var combo = COMBOS[N % COMBOS.length];
-    return { level: combo[0], series: combo[1], seed: Math.floor(N / COMBOS.length), code: encode(N) };
+    return { game: combo[0] === 'A' ? 'axeo' : 'miroir', level: combo[0], series: combo[1], seed: Math.floor(N / COMBOS.length), code: encode(N) };
   }
   function newCode(level, series) {
     var ci = -1;
@@ -716,7 +719,7 @@
   }
   function makeSeries(code) {
     var info = parseCode(code);
-    if (!info) return null;
+    if (!info || info.game !== 'miroir') return null;
     var challenges = [];
     for (var i = 0; i < SERIES_LENGTH; i++) challenges.push(genChallenge(info.level, info.series, 'S' + info.level + '.' + info.series + '.' + info.seed, i));
     return { code: info.code, level: info.level, series: info.series, challenges: challenges };
@@ -731,7 +734,7 @@
     cellsParallelSymmetric: cellsParallelSymmetric, edgeOnAxis: edgeOnAxis,
     compareSegments: compareSegments, compareCells: compareCells,
     isSimplePolygon: isSimplePolygon, concaveCount: concaveCount, stepOf: stepOf, cornerAngle: cornerAngle, properCross: properCross,
-    COLORS: COLORS, SERIES: SERIES, SERIES_LENGTH: SERIES_LENGTH, GRIDS: GRIDS, CODE_SPACE: CODE_SPACE,
+    COLORS: COLORS, SERIES: SERIES, AXEO_SERIES_COUNT: AXEO_SERIES_COUNT, SERIES_LENGTH: SERIES_LENGTH, GRIDS: GRIDS, CODE_SPACE: CODE_SPACE,
     encode: encode, decode: decode, parseCode: parseCode, newCode: newCode, makeSeries: makeSeries, genChallenge: genChallenge
   };
   root.SymEngine = api;

@@ -16,6 +16,8 @@
   var prefs = load('symetrix.prefs', { speed: 'normal', reduce: false, labels: true, night: false, display: 'grid' });
   var DAY = { board: '#FFFFFF', grid: '#DEDBE7', border: '#CFCBDB', dot: '#A8A3BA', model: '#2563EB', student: '#7C3AED', ok: '#16A34A', warn: '#EA580C', warnInk: '#9A3412', amber: '#D97706', ink: '#1D1B26', badge: '#FFF7E6', badgeInk: '#78350F', halo: '#FFFFFF' };
   var NIGHT = { board: '#141833', grid: '#2A3060', border: '#3A4180', dot: '#6E76B0', model: '#5CC8FF', student: '#C79BFF', ok: '#4ADE80', warn: '#FB923C', warnInk: '#FDBA74', amber: '#FBBF24', ink: '#EEF0FF', badge: '#3A3220', badgeInk: '#FFE7A8', halo: '#141833' };
+  // Ambiance sombre par défaut (plus douce pour les yeux) ; le mode jour reste disponible.
+  if (!prefs.ambiance) { prefs.night = true; prefs.ambiance = true; save('symetrix.prefs', prefs); }
   var P = prefs.night ? NIGHT : DAY;
   function applyNight() { P = prefs.night ? NIGHT : DAY; document.body.classList.toggle('night', !!prefs.night); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', prefs.night ? '#0F1226' : '#F4F3EF'); }
   applyNight();
@@ -77,6 +79,7 @@
   // ---------------------------------------------------------------
   var S = { level: 2, seriesN: 1, series: null, idx: 0, results: [] };
   var G = null; // état du défi en cours
+  var tipShown = false;
   var ch = null; // défi en cours (produit par le moteur)
   var sv = null, L = {}; // svg et ses calques
 
@@ -87,17 +90,18 @@
     G = null;
     setUrl(null);
     app.innerHTML =
-      '<div class="home">' +
+      '<div class="lab-bg" aria-hidden="true">' + labBg() + '</div>' +
+      '<div class="home lore-home">' +
       '<div class="home-top"><a class="btn" href="' + esc(SITE_BACK) + '">' + ICONS.back + 'Jeux de géométrie</a>' +
       '<span style="display:flex;gap:10px">' + nightBtn() + '<button class="btn icon-btn" id="hSet" aria-label="Paramètres">' + ICONS.gear + '</button></span></div>' +
-      '<div class="hero">' + logoSvg('hero-logo') + '<h1>SYMÉTRIX</h1><p class="sub">Le laboratoire des miroirs</p>' +
-      '<p class="hook">Observe, construis, retourne et découvre les secrets de la symétrie.</p></div>' +
-      '<h2>Quel défi veux-tu relever ?</h2>' +
-      '<div class="act-cards">' +
-      '<button class="act-card miroir" id="goMiroir"><div class="illu">' + illuMiroir() + '</div><h3>Miroir</h3><p class="what">Je construis.</p><p class="how">Construis le symétrique de la figure.</p></button>' +
-      '<div class="act-card axeo soon" aria-disabled="true"><span class="soon-tag">Bientôt</span><div class="illu">' + illuAxeo() + '</div><h3>Axéo</h3><p class="what">Je reconnais.</p><p class="how">Trouve tous les axes de symétrie.</p></div>' +
-      '<div class="act-card trap soon" aria-disabled="true"><span class="soon-tag">Bientôt</span><div class="illu">' + illuTrap() + '</div><h3>Symétrap</h3><p class="what">Je corrige.</p><p class="how">Détecte et répare les erreurs du robot.</p></div>' +
-      '</div>' +
+      '<div class="hero">' + logoSvg('hero-logo') + '<h1>SYMÉTRIX</h1><p class="sub">Le laboratoire des miroirs</p></div>' +
+      '<section class="lore" aria-label="L\'histoire de Symétrix">' +
+      '<p class="lore-kicker">Le secret du laboratoire</p>' +
+      '<p>Sous l\'école, le professeur Axis cache un laboratoire de <b>miroirs magiques</b>. Chaque figure y vit avec son reflet, de l\'autre côté d\'une ligne de lumière : l\'<b>axe de symétrie</b>.</p>' +
+      '<p>Mais une nuit, le grand miroir s\'est brisé. Les reflets se sont éteints, un à un… et les figures sont restées seules dans le noir.</p>' +
+      '<p class="lore-call">Apprenti(e) du laboratoire, c\'est à toi de rallumer les reflets. Construis le symétrique de chaque figure, et la lumière reviendra.</p>' +
+      '</section>' +
+      '<div class="enter"><button class="btn primary big" id="goMiroir">Entrer dans le laboratoire</button></div>' +
       '<form class="code-form" id="codeForm"><label for="codeIn">Tu as un code de défi ?</label><input id="codeIn" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="K7M2" aria-label="Code de défi"><button class="btn soft" type="submit">Jouer</button></form>' +
       '</div>';
     $('#goMiroir').onclick = renderMenu;
@@ -109,6 +113,17 @@
       if (!E.parseCode(code)) { toast("Ce code n'existe pas. Vérifie-le."); return; }
       startSeries(code, 0);
     };
+  }
+  // Décor de l'accueil : un axe de lumière, des figures et leurs reflets, quelques étoiles.
+  function labBg() {
+    return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g class="stars" fill="#EEF0FF"><circle cx="90" cy="70" r="1.6"/><circle cx="210" cy="140" r="1.2"/><circle cx="330" cy="50" r="1.5"/><circle cx="470" cy="120" r="1.2"/><circle cx="600" cy="60" r="1.6"/><circle cx="720" cy="150" r="1.3"/><circle cx="150" cy="300" r="1.2"/><circle cx="660" cy="320" r="1.5"/><circle cx="60" cy="480" r="1.4"/><circle cx="740" cy="500" r="1.2"/><circle cx="260" cy="540" r="1.5"/><circle cx="540" cy="560" r="1.3"/></g>' +
+      '<line class="beam" x1="400" y1="0" x2="400" y2="600" stroke="#FFD166" stroke-width="2.5" stroke-dasharray="10 9"/>' +
+      '<path d="M150 470 L215 330 L250 440 Z" fill="#5CC8FF" fill-opacity=".10" stroke="#5CC8FF" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path class="ghost" d="M650 470 L585 330 L550 440 Z" fill="none" stroke="#C79BFF" stroke-opacity=".5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7"/>' +
+      '<path d="M90 230 L150 190 L150 250 Z" fill="#5CC8FF" fill-opacity=".08" stroke="#5CC8FF" stroke-opacity=".4" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path class="ghost" d="M710 230 L650 190 L650 250 Z" fill="none" stroke="#C79BFF" stroke-opacity=".4" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6"/>' +
+      '</svg>';
   }
   function illuMiroir() {
     return '<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M30 95 L70 30 L88 85 Z" fill="#2563EB" fill-opacity=".14" stroke="#2563EB" stroke-width="4" stroke-linejoin="round"/>' +
@@ -149,7 +164,7 @@
         return '<button class="series-card" data-s="' + s.n + '" aria-pressed="' + (s.n === S.seriesN) + '"><span class="n">Série ' + s.n + '</span><b>' + esc(s.name) + '</b><span class="d">' + esc(s.desc) + '</span>' + (isDone ? '<span class="done">✓ réussie</span>' : '') + '</button>';
       }).join('') + '</div>' +
       '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div></div>';
-    app.innerHTML = html;
+    app.innerHTML = '<div class="lab-bg lab-bg-menu">' + labBg() + '</div>' + html;
     $('#mBack').onclick = renderHome;
     $('#mSet').onclick = function () { openSettings(); };
     app.querySelectorAll('[data-level]').forEach(function (b) { b.onclick = function () { S.level = Number(b.dataset.level); S.seriesN = 1; renderMenu(); }; });
@@ -252,6 +267,11 @@
     });
     bindNight();
     bindPointer();
+    // sur un téléphone tenu en portrait, le quadrillage est petit : on conseille de le tourner (une fois)
+    if (!tipShown && window.matchMedia && window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches) {
+      tipShown = true;
+      setTimeout(function () { toast('Astuce : tourne ton téléphone pour agrandir le quadrillage.'); }, 600);
+    }
     drawStatic();
     drawDynamic();
     refreshPanel();
@@ -265,12 +285,18 @@
     erase: 'Touche un de tes segments pour l\'effacer.',
     eraseCells: 'Touche ou glisse sur tes cases pour les vider.',
     paint: 'Touche une case, ou glisse ton doigt sur plusieurs cases. Retouche une case pour la vider.',
-    understand: 'Touche un sommet de la figure bleue pour observer son reflet.',
-    understandCells: 'Touche une case de la figure modèle pour observer son reflet.'
+    understand: 'Touche un sommet de la figure bleue pour voir où est son reflet. Retouche Comprendre pour revenir au dessin.',
+    understandCells: 'Touche une case de la figure modèle pour voir où est son reflet. Retouche Comprendre pour revenir au coloriage.'
   };
+  // Comprendre est une bascule : le retoucher ramène à l'outil de dessin.
+  // Quitter Comprendre efface l'aide affichée (on travaille de mémoire).
   function setTool(t) {
+    var draw = ch.kind === 'segments' ? 'segment' : 'paint';
+    if (t === 'understand' && G.tool === 'understand') t = draw;
+    var leaving = G.tool === 'understand' && t !== 'understand';
     G.tool = t; G.active = null; G.snap = null;
     if (t !== 'understand') G.understand = null;
+    if (leaving && G.fbUnderstand) { G.fbUnderstand = false; setFeedback(null); }
     refreshPanel(); drawDynamic();
   }
   function refreshPanel() {
@@ -453,6 +479,12 @@
   function cellAt(u) { var x = Math.floor(u[0]), y = Math.floor(u[1]); return (x >= 0 && y >= 0 && x < ch.W && y < ch.H) ? [x, y] : null; }
 
   function bindPointer() {
+    // Safari sur iPad ne respecte pas toujours « touch-action: none » : on bloque nous-mêmes
+    // le défilement, le zoom par pincement et le zoom par double toucher sur le quadrillage.
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (t) {
+      sv.addEventListener(t, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+    sv.addEventListener('gesturestart', function (e) { e.preventDefault(); });
     sv.addEventListener('pointerdown', onDown);
     sv.addEventListener('pointermove', onMove);
     sv.addEventListener('pointerup', onUp);
@@ -869,23 +901,17 @@
         cands.forEach(function (c) { var d = Math.hypot(c[0] - u[0], c[1] - u[1]); if (d < bd) { bd = d; best = lb; } });
       });
       if (!best) { G.understand = null; setFeedback('info', 'Comprendre', ['Touche un sommet de la figure bleue.']); return; }
-      var q = E.reflectPoint(best.p, ax);
-      var built = E.edgePoints(E.primitiveEdges(G.segs)).has(K(q));
+      G.fbUnderstand = true;
       if (E.onAxis(best.p, ax)) {
         G.understand = { p: best.p, name: best.name };
         setFeedback('help', 'Le point ' + best.name + " est sur l'axe", ["Son reflet, c'est lui-même : un point sur l'axe ne bouge pas."]);
-        return;
-      }
-      if (!built && !G.solved) {
-        G.understand = null;
-        setFeedback('info', 'Pas encore !', ['Construis d\'abord le reflet de ' + best.name + '. Ensuite, tu pourras l\'observer ici.']);
         return;
       }
       var d = Math.abs(E.signedDist(best.p, ax));
       G.understand = { p: best.p, name: best.name };
       setFeedback('help', 'Le point ' + best.name + ' et son reflet ' + best.name + "'",
         ["Ils sont à la même distance de l'axe : " + plural(d, 'carreau', 'carreaux') + ' de chaque côté.', 'Le segment ' + best.name + best.name + "' coupe l'axe à angle droit."],
-        'Touche un autre sommet pour l\'observer.');
+        'Retouche Segment pour construire de mémoire.');
     } else {
       var c = cellAt(u);
       if (!c) return;
@@ -895,15 +921,10 @@
         src = ch.modelCells.find(function (mc) { return K([mc.x, mc.y]) === K(back); });
       }
       if (!src) { G.understand = null; setFeedback('info', 'Comprendre', ['Touche une case de la figure modèle.']); return; }
-      var m = E.reflectCell([src.x, src.y], ax);
-      if (G.cells.get(K(m)) !== src.col && !G.solved) {
-        G.understand = null;
-        setFeedback('info', 'Pas encore !', ["Colorie d'abord le reflet de cette case. Ensuite, tu pourras l'observer ici."]);
-        return;
-      }
+      G.fbUnderstand = true;
       var rank = cellRank([src.x, src.y]);
       G.understand = { cell: [src.x, src.y] };
-      setFeedback('help', 'Une case et son reflet', ['Chacune est la ' + ordinal(rank) + " case en partant de l'axe.", "Elles sont l'une en face de l'autre, de chaque côté de l'axe."], 'Touche une autre case pour l\'observer.');
+      setFeedback('help', 'Une case et son reflet', ['Chacune est la ' + ordinal(rank) + " case en partant de l'axe.", "Elles sont l'une en face de l'autre, de chaque côté de l'axe."], 'Retouche Colorier pour colorier de mémoire.');
     }
   }
   function drawUnderstand() {
@@ -943,6 +964,11 @@
     });
     svg('circle', { cx: p[0], cy: p[1], r: 0.32, fill: 'none', stroke: amber, 'stroke-width': 0.065 }, parent);
     svg('circle', { cx: q[0], cy: q[1], r: 0.32, fill: 'none', stroke: amber, 'stroke-width': 0.065, 'stroke-dasharray': cell ? 'none' : '0.1 0.07' }, parent);
+    // case : on montre aussi la couleur attendue, en contour pointillé
+    if (cell) {
+      var src = ch.modelCells.find(function (mc) { return mc.x === cell[0] && mc.y === cell[1]; });
+      if (src) svg('rect', { x: q[0] - 0.42, y: q[1] - 0.42, width: 0.84, height: 0.84, rx: 0.08, fill: 'none', stroke: E.COLORS[src.col].hex, 'stroke-width': 0.08, 'stroke-dasharray': '0.14 0.09' }, parent);
+    }
   }
 
   // ---------------------------------------------------------------
