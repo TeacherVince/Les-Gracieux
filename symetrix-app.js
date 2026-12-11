@@ -67,6 +67,7 @@
         b.innerHTML = prefs.night ? ICONS.sun : ICONS.moon;
         b.setAttribute('aria-label', prefs.night ? 'Mode jour' : 'Mode nuit'); b.title = b.getAttribute('aria-label');
         if (G && sv) { var gh = G.ghost; drawStatic(); if (gh) { G.ghost = false; } drawDynamic(); refreshPanel(); }
+        if (window.SymAxeo && window.SymAxeo.active()) window.SymAxeo.redraw();
       };
     });
   }
@@ -88,6 +89,7 @@
   // ---------------------------------------------------------------
   function renderHome() {
     G = null;
+    if (window.SymAxeo) window.SymAxeo.stop();
     setUrl(null);
     app.innerHTML =
       '<div class="lab-bg" aria-hidden="true">' + labBg() + '</div>' +
@@ -101,10 +103,11 @@
       '<p>Mais une nuit, le grand miroir s\'est brisé. Les reflets se sont éteints, un à un… et les figures sont restées seules dans le noir.</p>' +
       '<p class="lore-call">Apprenti(e) du laboratoire, c\'est à toi de rallumer les reflets. Construis le symétrique de chaque figure, et la lumière reviendra.</p>' +
       '</section>' +
-      '<div class="enter"><button class="btn primary big" id="goMiroir">Entrer dans le laboratoire</button></div>' +
+      '<div class="enter"><button class="btn primary big" id="goMiroir">Entrer dans le laboratoire</button><button class="btn big" id="goAxeo">Axéo : trouver les axes</button></div>' +
       '<form class="code-form" id="codeForm"><label for="codeIn">Tu as un code de défi ?</label><input id="codeIn" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="K7M2" aria-label="Code de défi"><button class="btn soft" type="submit">Jouer</button></form>' +
       '</div>';
     $('#goMiroir').onclick = renderMenu;
+    $('#goAxeo').onclick = function () { window.SymAxeo.menu(); };
     bindNight();
     $('#hSet').onclick = function () { openSettings(); };
     $('#codeForm').onsubmit = function (e) {
@@ -187,13 +190,15 @@
       history.replaceState(null, '', u.pathname + u.search);
     } catch (e) { /* adresse non modifiable (aperçu local) */ }
   }
-  function shareUrl() {
+  function shareUrl(code) {
     var u = new URL(location.href);
     u.search = '';
-    u.searchParams.set('code', S.series.code);
+    u.searchParams.set('code', code || S.series.code);
     return u.toString();
   }
   function startSeries(code, startIdx) {
+    var info = E.parseCode(code);
+    if (info && info.game === 'axeo') { G = null; window.SymAxeo.start(code, startIdx || 0); return; }
     var ser = E.makeSeries(code);
     if (!ser) { toast("Ce code n'existe pas."); renderHome(); return; }
     S.series = ser; S.level = ser.level; S.seriesN = ser.series;
@@ -1016,24 +1021,26 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
-  function openSettings() {
-    var inSeries = !!(G && S.series);
+  function openSettings(axCode) {
+    var inSeries = !!(G && S.series) || !!axCode;
+    var curCode = axCode || (S.series && S.series.code);
     openModal(
       '<h2 id="modalTitle">Paramètres</h2>' +
       '<fieldset><legend>Vitesse des animations</legend><div class="seg-radio">' +
       ['lent', 'normal', 'rapide'].map(function (v) { return '<label><input type="radio" name="spd" value="' + v + '"' + (prefs.speed === v ? ' checked' : '') + '><span>' + v.charAt(0).toUpperCase() + v.slice(1) + '</span></label>'; }).join('') +
       '</div></fieldset>' +
       '<label class="check"><input type="checkbox" id="pReduce"' + (prefs.reduce ? ' checked' : '') + '> Réduire les animations</label>' +
-      '<label class="check"><input type="checkbox" id="pLabels"' + (prefs.labels ? ' checked' : '') + '> Afficher les noms des sommets</label>' +
-      (inSeries ? '<div class="code-box"><span>Code de la série</span><b>' + esc(S.series.code) + '</b><p>Avec ce code ou ce lien, toute la classe reçoit exactement les mêmes défis.</p><button class="btn soft" id="pCopy">Copier le lien</button></div>' : '') +
+      (axCode ? '' : '<label class="check"><input type="checkbox" id="pLabels"' + (prefs.labels ? ' checked' : '') + '> Afficher les noms des sommets</label>') +
+      (inSeries ? '<div class="code-box"><span>Code de la série</span><b>' + esc(curCode) + '</b><p>Avec ce code ou ce lien, toute la classe reçoit exactement les mêmes défis.</p><button class="btn soft" id="pCopy">Copier le lien</button></div>' : '') +
       '<div class="row"><button class="btn primary" id="pClose">Fermer</button></div>',
       function (box) {
         box.querySelectorAll('input[name="spd"]').forEach(function (r) { r.onchange = function () { prefs.speed = r.value; save('symetrix.prefs', prefs); }; });
         box.querySelector('#pReduce').onchange = function (e) { prefs.reduce = e.target.checked; save('symetrix.prefs', prefs); applyMotion(); };
-        box.querySelector('#pLabels').onchange = function (e) { prefs.labels = e.target.checked; save('symetrix.prefs', prefs); if (G) drawLabels(); };
+        var pl = box.querySelector('#pLabels');
+        if (pl) pl.onchange = function (e) { prefs.labels = e.target.checked; save('symetrix.prefs', prefs); if (G) drawLabels(); };
         var cp = box.querySelector('#pCopy');
         if (cp) cp.onclick = function () {
-          var url = shareUrl();
+          var url = shareUrl(curCode);
           var okFn = function () { toast('Lien copié !'); };
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(okFn, function () { prompt('Copie ce lien :', url); });
           else prompt('Copie ce lien :', url);
@@ -1052,12 +1059,22 @@
       });
   }
 
+  // Boîte à outils partagée avec Axéo (axeo-app.js)
+  window.SymUI = {
+    E: E, app: app, svg: svg, esc: esc, $: $, toast: toast, plural: plural, prefs: prefs, save: save,
+    pal: function () { return P; }, SPEEDS: SPEEDS, ICONS: ICONS, nightBtn: nightBtn, bindNight: bindNight, logoSvg: logoSvg,
+    openModal: openModal, closeModal: closeModal, openSettings: openSettings, renderHome: renderHome, setUrl: setUrl,
+    modalOpen: function () { return !modal.hidden; }, done: done,
+    labBg: labBg, leaveMiroir: function () { G = null; sv = null; }
+  };
+
   // ---------------------------------------------------------------
   // Démarrage : un lien ?serie=CODE ouvre directement la série
   // ---------------------------------------------------------------
   (function init() {
     var params = new URLSearchParams(location.search);
     var code = (params.get('code') || params.get('serie') || '').toUpperCase();
+    if (!code && params.get('jeu') === 'axeo') { window.SymAxeo.menu(); return; }
     if (code && E.parseCode(code)) {
       var d = parseInt(params.get('defi') || '1', 10);
       startSeries(code, isNaN(d) ? 0 : d - 1);

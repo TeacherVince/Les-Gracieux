@@ -366,7 +366,18 @@ body.reduce-motion .lab-bg * { animation: none !important; }
 .lore-home .code-form label { color: #B9BEE0; }
 .lore-home .code-form input { background: #171B36; border-color: #3A4180; color: #EEF0FF; }
 
+
 /* Menu des niveaux : l'ambiance du laboratoire reste visible (mode nuit) */
 body:not(.night) .lab-bg-menu { display: none; }
 .lab-bg-menu ~ .topbar, .lab-bg-menu ~ .menu { position: relative; z-index: 1; }
 body.night .lab-bg-menu ~ .topbar { background: rgba(18, 22, 52, .72); border-color: rgba(255, 255, 255, .1); }
+
+/* ---------- Axéo ---------- */
+.pill.axeo-pill { background: #EAF1FF; color: #1D4ED8; }
+body.night .pill.axeo-pill { background: #16264A; color: #9CC4FF; }
+.tool.no-axis { grid-column: 1 / -1; min-height: 46px; }
+.tool.no-axis[aria-pressed="true"] { background: #FFF4E5; border-color: #F59E0B; color: #92400E; }
+body.night .tool.no-axis[aria-pressed="true"] { background: #3A2A10; border-color: #FBBF24; color: #FFE7A8; }
+.shape-name { font-size: 0.62px; font-weight: 600; font-family: inherit; letter-spacing: 0.01em; }
+
+.enter { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }

@@ -18,7 +18,7 @@
     running = false; G = null; sv = null;
     u.setUrl(null);
     var list = A.SERIES;
-    u.app.innerHTML =
+    u.app.innerHTML = (u.labBg ? '<div class="lab-bg lab-bg-menu">' + u.labBg() + '</div>' : '') +
       '<header class="topbar"><span class="logo">' + u.logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill axeo-pill">Axéo</span>' +
       '<span class="spacer"></span><button class="btn icon-btn" id="mSet" aria-label="Paramètres">' + u.ICONS.gear + '</button>' +
       u.nightBtn() + '<button class="btn" id="mBack">Retour au laboratoire</button></header>' +
@@ -353,7 +353,7 @@
       return;
     }
     var diagMissing = res.missing.some(function (k) { return k[0] === 'd' || k[0] === 'a'; });
-    setFeedback('warn', 'Presque !', ['Tu as trouvé ' + u.plural(nc, 'axe', 'axes') + '.', 'Il en manque ' + nm + '.'],
+    setFeedback('warn', 'Presque !', [(nc > 1 ? 'Tes axes sont justes,' : 'Ton axe est juste,') + ' mais il en manque.'],
       G.attempts >= 2 && diagMissing ? 'Pense aussi aux diagonales.' : null);
   }
 
@@ -463,7 +463,7 @@
       setFeedback('help', 'Un axe passe par ces deux points.', ['Il est ' + A.axisDirName(ak) + '.']);
     } else {
       G.help = { axis: miss[0] }; G.tool = 'axis';
-      setFeedback('help', 'Voici un axe qui manque.', ['Trace-le par-dessus avec l\'outil Tracer.'], miss.length > 1 ? 'Il en manque encore ' + (miss.length - 1) + ' après celui-ci.' : null);
+      setFeedback('help', 'Voici un axe qui manque.', ['Trace-le par-dessus avec l\'outil Tracer.'], miss.length > 1 ? 'Il en manque encore d\'autres.' : null);
       G.helpLevel = 3; // le prochain appui montre l'axe suivant
     }
     drawDynamic(); refreshPanel();
