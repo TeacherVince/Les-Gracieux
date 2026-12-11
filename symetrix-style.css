@@ -367,9 +367,13 @@ body.reduce-motion .lab-bg * { animation: none !important; }
 .lore-home .code-form input { background: #171B36; border-color: #3A4180; color: #EEF0FF; }
 
 
-/* Menu des niveaux : l'ambiance du laboratoire reste visible (mode nuit) */
-body:not(.night) .lab-bg-menu { display: none; }
+/* Menus : un fond illustré clair propre à chaque jeu (symetrix-fonds.js) */
+.lab-bg-menu { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: none; }
+.lab-bg-menu svg { width: 100%; height: 100%; display: block; }
 .lab-bg-menu ~ .topbar, .lab-bg-menu ~ .menu { position: relative; z-index: 1; }
+.lab-bg-menu ~ .topbar { background: rgba(255, 255, 255, .72); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(43, 53, 87, .08); }
+body:not(.night) .lab-bg-menu ~ .menu .series-card, body:not(.night) .lab-bg-menu ~ .menu .choice, body:not(.night) .lab-bg-menu ~ .menu .duo-card { background: rgba(255, 255, 255, .88); backdrop-filter: blur(3px); }
+body.night .lab-bg-menu { filter: brightness(.32) saturate(.85); }
 body.night .lab-bg-menu ~ .topbar { background: rgba(18, 22, 52, .72); border-color: rgba(255, 255, 255, .1); }
 
 /* ---------- Axéo ---------- */
@@ -410,3 +414,17 @@ b.diff { font-weight: 800; }
   .panel .actions { display: flex !important; flex-direction: column; gap: 5px; }
   .panel .actions > .btn.big { width: 100%; white-space: nowrap; }
 }
+
+/* ---------- Mode Duo ---------- */
+.duo-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line, #D8D4E4); background: var(--card, #fff); color: inherit; font: inherit; cursor: pointer; }
+.duo-card:hover { border-color: var(--violet-2); }
+.duo-card b { display: block; font-size: 17px; }
+.duo-card .d { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.duo-ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--violet-soft); color: var(--violet-2); flex-shrink: 0; }
+.duo-ic svg { width: 26px; height: 26px; }
+.duo-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.duo-names label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.duo-names input { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line, #D8D4E4); background: var(--card, #fff); color: var(--ink); }
+.duo-setup .start { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+body.night .duo-card, body.night .duo-names input { background: #171B36; border-color: #3A4180; color: #EEF0FF; }
+@media (max-width: 600px) { .duo-names { grid-template-columns: minmax(0, 1fr); } }

@@ -16,8 +16,8 @@
   var prefs = load('symetrix.prefs', { speed: 'normal', reduce: false, labels: true, night: false, display: 'grid' });
   var DAY = { board: '#FFFFFF', grid: '#DEDBE7', border: '#CFCBDB', dot: '#A8A3BA', model: '#2563EB', student: '#7C3AED', ok: '#16A34A', warn: '#EA580C', warnInk: '#9A3412', amber: '#D97706', ink: '#1D1B26', badge: '#FFF7E6', badgeInk: '#78350F', halo: '#FFFFFF' };
   var NIGHT = { board: '#141833', grid: '#2A3060', border: '#3A4180', dot: '#6E76B0', model: '#5CC8FF', student: '#C79BFF', ok: '#4ADE80', warn: '#FB923C', warnInk: '#FDBA74', amber: '#FBBF24', ink: '#EEF0FF', badge: '#3A3220', badgeInk: '#FFE7A8', halo: '#141833' };
-  // Ambiance sombre par défaut (plus douce pour les yeux) ; le mode jour reste disponible.
-  if (!prefs.ambiance) { prefs.night = true; prefs.ambiance = true; save('symetrix.prefs', prefs); }
+  // Mode jour par défaut (menus clairs et lisibles) ; le bouton nuit reste disponible.
+  if (!prefs.jour) { prefs.night = false; prefs.jour = true; save('symetrix.prefs', prefs); }
   var P = prefs.night ? NIGHT : DAY;
   function applyNight() { P = prefs.night ? NIGHT : DAY; document.body.classList.toggle('night', !!prefs.night); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', prefs.night ? '#0F1226' : '#F4F3EF'); }
   applyNight();
@@ -113,7 +113,8 @@
     };
   }
   // Décor de l'accueil : un axe de lumière, des figures et leurs reflets, quelques étoiles.
-  function labBg() {
+  function labBg(game) {
+    if (window.SYM_BG) return window.SYM_BG[game || 'symetrix'];
     return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<g class="stars" fill="#EEF0FF"><circle cx="90" cy="70" r="1.6"/><circle cx="210" cy="140" r="1.2"/><circle cx="330" cy="50" r="1.5"/><circle cx="470" cy="120" r="1.2"/><circle cx="600" cy="60" r="1.6"/><circle cx="720" cy="150" r="1.3"/><circle cx="150" cy="300" r="1.2"/><circle cx="660" cy="320" r="1.5"/><circle cx="60" cy="480" r="1.4"/><circle cx="740" cy="500" r="1.2"/><circle cx="260" cy="540" r="1.5"/><circle cx="540" cy="560" r="1.3"/></g>' +
       '<line class="beam" x1="400" y1="0" x2="400" y2="600" stroke="#FFD166" stroke-width="2.5" stroke-dasharray="10 9"/>' +
@@ -161,15 +162,111 @@
         var isDone = done['M' + S.level + '-' + s.n];
         return '<button class="series-card" data-s="' + s.n + '" aria-pressed="' + (s.n === S.seriesN) + '"><span class="n">Série ' + s.n + '</span><b>' + esc(s.name) + '</b><span class="d">' + esc(s.desc) + '</span>' + (isDone ? '<span class="done">✓ réussie</span>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div>' + codeFormHtml() + '</div>';
+      '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div>' +
+      '<h2>Mode Duo</h2><button class="duo-card" id="mDuo"><span class="duo-ic" aria-hidden="true">' + ICONS.segment + '</span><span><b>Crée ta figure pour un camarade</b><span class="d">L\'un dessine, l\'autre construit le reflet. Puis on change de rôle.</span></span></button>' +
+      codeFormHtml() + '</div>';
     app.innerHTML = '<div class="lab-bg lab-bg-menu">' + labBg() + '</div>' + html;
     bindCodeForm();
+    $('#mDuo').onclick = renderDuoSetup;
     $('#mSet').onclick = function () { openSettings(); };
     app.querySelectorAll('[data-level]').forEach(function (b) { b.onclick = function () { S.level = Number(b.dataset.level); S.seriesN = 1; renderMenu(); }; });
     app.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { S.seriesN = Number(b.dataset.s); renderMenu(); }; });
     $('#mGo').onclick = function () { startSeries(E.newCode(S.level, S.seriesN), 0); };
     bindNight();
   }
+  // ---------------------------------------------------------------
+  // Mode Duo : un élève dessine une figure, l'autre construit son reflet
+  // ---------------------------------------------------------------
+  function renderDuoSetup() {
+    G = null; S.duo = null;
+    setUrl(null);
+    var d = load('symetrix.duo', { names: ['', ''], dir: 'v' });
+    app.innerHTML = '<div class="lab-bg lab-bg-menu">' + labBg() + '</div>' +
+      '<header class="topbar">' + backLink('dBackSite') + '<span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span><span class="spacer"></span>' +
+      '<button class="btn icon-btn" id="dSet" aria-label="Paramètres">' + ICONS.gear + '</button>' + nightBtn() + '</header>' +
+      '<div class="menu duo-setup"><h1>Mode Duo <small>Je crée, tu construis.</small></h1>' +
+      '<h2>Les joueurs</h2><div class="duo-names"><label>Joueur 1<input id="n1" maxlength="16" autocomplete="off" placeholder="Prénom" value="' + esc(d.names[0]) + '"></label>' +
+      '<label>Joueur 2<input id="n2" maxlength="16" autocomplete="off" placeholder="Prénom" value="' + esc(d.names[1]) + '"></label></div>' +
+      '<h2>L\'axe</h2><div class="choice-row">' +
+      '<button class="choice" data-dir="v" aria-pressed="' + (d.dir === 'v') + '"><svg class="ic" viewBox="0 0 46 46" aria-hidden="true"><line x1="23" y1="4" x2="23" y2="42" stroke="#0E9F8E" stroke-width="3" stroke-dasharray="4 3"/></svg><b>Vertical</b></button>' +
+      '<button class="choice" data-dir="h" aria-pressed="' + (d.dir === 'h') + '"><svg class="ic" viewBox="0 0 46 46" aria-hidden="true"><line x1="4" y1="23" x2="42" y2="23" stroke="#0E9F8E" stroke-width="3" stroke-dasharray="4 3"/></svg><b>Horizontal</b></button></div>' +
+      '<div class="start"><button class="btn big" id="dBack">Retour aux séries</button><button class="btn primary big" id="dGo">Commencer</button></div></div>';
+    var dir = d.dir;
+    app.querySelectorAll('[data-dir]').forEach(function (b) {
+      b.onclick = function () { dir = b.dataset.dir; app.querySelectorAll('[data-dir]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
+    });
+    $('#dSet').onclick = function () { openSettings(); };
+    $('#dBack').onclick = renderMenu;
+    $('#dGo').onclick = function () {
+      var names = [$('#n1').value.trim() || 'Joueur 1', $('#n2').value.trim() || 'Joueur 2'];
+      save('symetrix.duo', { names: [$('#n1').value.trim(), $('#n2').value.trim()], dir: dir });
+      S.duo = { names: names, maker: 0, dir: dir, round: 1 };
+      startBuild();
+    };
+    bindNight();
+  }
+  function duoName(i) { return S.duo ? S.duo.names[i] : ''; }
+  // phase 1 : le créateur dessine sa figure (avec les outils habituels)
+  function startBuild() {
+    var g = E.GRIDS[2][S.duo.dir];
+    S.series = { code: null, level: 2, series: 0, challenges: [], custom: true };
+    S.idx = 0; S.results = [];
+    ch = { kind: 'segments', builder: true, level: 2, series: 0, axis: E.makeAxis(S.duo.dir, g.k), W: g.W, H: g.H, model: [], target: [], modelLines: [], labels: [] };
+    setUrl(null);
+    newG();
+    renderGame();
+  }
+  // phase 2 : le camarade construit le reflet
+  function startCustom(c) {
+    S.series = { code: null, level: 2, series: 0, challenges: [c], custom: true };
+    S.idx = 0; S.results = [];
+    ch = c;
+    newG();
+    renderGame();
+  }
+  function newG() {
+    G = {
+      segs: [], cells: new Map(), active: null, tool: 'segment', color: 0,
+      history: [], future: [], attempts: 0, helps: 0, helpTarget: null, helpLevel: 0, marks: null, solved: false,
+      ghost: false, understand: null, drag: null, pointer: null, snap: null, painted: null, folding: false
+    };
+  }
+  function figureReady() {
+    var pb = E.customProblem(G.segs, ch.axis.dir);
+    if (pb) { setFeedback('warn', 'Pas encore !', [pb]); return; }
+    var custom = E.makeCustom(G.segs, ch.axis.dir);
+    custom.maker = duoName(S.duo.maker);
+    var solver = duoName(1 - S.duo.maker);
+    var link = shareFigUrl(G.segs, ch.axis.dir, custom.maker);
+    openModal('<h2 id="modalTitle">Passe la tablette à ' + esc(solver) + ' !</h2>' +
+      '<p style="margin:0">' + esc(solver) + ', construis le reflet de la figure de ' + esc(custom.maker) + '.</p>' +
+      '<div class="row"><button class="btn" id="pLink">Copier le lien</button><button class="btn primary" id="pGo">C\'est parti !</button></div>',
+      function (box) {
+        box.querySelector('#pGo').onclick = function () { closeModal(); startCustom(custom); };
+        box.querySelector('#pLink').onclick = function () {
+          copyText(link).then(function () { toast('Lien copié : ton camarade peut l\'ouvrir sur une autre tablette.'); });
+        };
+      });
+  }
+  function shareFigUrl(segs, dir, name) {
+    var u = new URL(location.href);
+    u.search = '';
+    u.searchParams.set('duo', E.figToStr(segs, dir));
+    if (name) u.searchParams.set('de', name);
+    return u.toString();
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function () { window.prompt('Copie ce lien :', t); });
+    window.prompt('Copie ce lien :', t);
+    return Promise.resolve();
+  }
+  function afterDuoWin() {
+    if (S.duo) {
+      S.duo.maker = 1 - S.duo.maker; S.duo.round++;
+      startBuild();
+    } else renderDuoSetup();
+  }
+
   function levelChoice(n, title, sub, icon) {
     return '<button class="choice" data-level="' + n + '" aria-pressed="' + (S.level === n) + '">' + icon + '<span><b>' + title + '</b><span>' + sub + '</span></span></button>';
   }
@@ -217,12 +314,15 @@
   // Écran de jeu
   // ---------------------------------------------------------------
   function renderGame() {
-    var sInfo = E.SERIES[ch.level][ch.series - 1];
+    var sInfo = ch.series ? E.SERIES[ch.level][ch.series - 1] : null;
+    var duo = !!S.series.custom;
     var n = E.SERIES_LENGTH;
     var dots = '';
     for (var i = 0; i < n; i++) dots += '<span class="dot ' + (i < S.idx ? 'done' : i === S.idx ? 'now' : '') + '"></span>';
     var isSeg = ch.kind === 'segments';
-    var tools = isSeg
+    var tools = ch.builder
+      ? toolBtn('segment', 'Segment', ICONS.segment) + toolBtn('move', 'Déplacer', ICONS.move) + toolBtn('erase', 'Effacer', ICONS.erase)
+      : isSeg
       ? toolBtn('segment', 'Segment', ICONS.segment) + toolBtn('move', 'Déplacer', ICONS.move) + toolBtn('erase', 'Effacer', ICONS.erase) + toolBtn('understand', 'Comprendre', ICONS.understand, 'understand')
       : toolBtn('paint', 'Colorier', ICONS.paint) + toolBtn('erase', 'Effacer', ICONS.erase) + toolBtn('understand', 'Comprendre', ICONS.understand, 'understand');
     var palette = !isSeg && ch.colors.length ? '<div class="palette" role="group" aria-label="Couleurs">' + ch.colors.map(function (c) {
@@ -231,15 +331,17 @@
     app.innerHTML =
       '<div class="game">' +
       '<header class="topbar"><span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span>' +
-      '<span class="crumb">Niveau ' + ch.level + ' · Série ' + ch.series + '</span>' +
+      (duo ? '<span class="crumb">Mode Duo</span>' + (S.duo ? '<span class="crumb series">Manche ' + S.duo.round + '</span>' : '') +
+        '<span class="crumb">' + (ch.builder ? esc(duoName(S.duo.maker)) + ' crée' : 'Défi de ' + esc(ch.maker || 'ton camarade')) + '</span><span class="spacer"></span>'
+      : '<span class="crumb">Niveau ' + ch.level + ' · Série ' + ch.series + '</span>' +
       '<span class="crumb series">' + esc(sInfo.name) + '</span>' +
       '<span class="crumb">Défi ' + (S.idx + 1) + ' / ' + n + '</span><span class="dots" aria-hidden="true">' + dots + '</span>' +
-      '<span class="spacer"></span><button class="code-chip" id="gCode" title="Code de la série">Code : ' + esc(S.series.code) + '</button>' +
+      '<span class="spacer"></span><button class="code-chip" id="gCode" title="Code de la série">Code : ' + esc(S.series.code) + '</button>') +
       '<button class="btn icon-btn" id="gSet" aria-label="Paramètres">' + ICONS.gear + '</button>' +
       nightBtn() + '<button class="btn" id="gBack">Retour</button></header>' +
       '<div class="game-body"><main class="board">' +
-      '<div class="board-head"><p class="consigne">' + (isSeg ? (ch.crossing ? (ch.axis.dir === 'h' ? 'La figure passe sur l\'axe : le haut se reflète en bas, et le bas en haut.' : 'La figure passe sur l\'axe : la gauche se reflète à droite, et la droite à gauche.') : 'Construis le symétrique de la figure bleue.') : "Complète les cases de l'autre côté de l'axe.") + '</p>' +
-      (isSeg ? '<div class="legend" aria-hidden="true"><span><i style="background:var(--blue)"></i>Modèle</span><span><i style="background:var(--violet-2)"></i>Ta figure</span><span><i style="border-top:3px dashed var(--axis);height:0"></i>Axe</span></div>' : '') + '</div>' +
+      '<div class="board-head"><p class="consigne">' + (ch.builder ? esc(duoName(S.duo.maker)) + ', dessine une figure d\'un seul côté de l\'axe.' : isSeg ? (ch.crossing ? (ch.axis.dir === 'h' ? 'La figure passe sur l\'axe : le haut se reflète en bas, et le bas en haut.' : 'La figure passe sur l\'axe : la gauche se reflète à droite, et la droite à gauche.') : 'Construis le symétrique de la figure bleue.') : "Complète les cases de l'autre côté de l'axe.") + '</p>' +
+      (ch.builder ? '<div class="legend" aria-hidden="true"><span><i style="background:var(--blue)"></i>Ta figure</span><span><i style="border-top:3px dashed var(--axis);height:0"></i>Axe</span></div>' : isSeg ? '<div class="legend" aria-hidden="true"><span><i style="background:var(--blue)"></i>Modèle</span><span><i style="background:var(--violet-2)"></i>Ta figure</span><span><i style="border-top:3px dashed var(--axis);height:0"></i>Axe</span></div>' : '') + '</div>' +
       '<div class="board-svg"><svg id="sv" role="img" aria-label="Quadrillage de construction"></svg></div></main>' +
       '<aside class="panel"><section class="card tools"><span class="label">Outils</span><div class="tool-grid">' + tools + '</div>' + palette +
       '<div class="undo-row"><button class="btn" id="bUndo">↶ Annuler</button><button class="btn" id="bRedo">Rétablir ↷</button></div>' +
@@ -247,18 +349,21 @@
       '<p class="tool-hint" id="hint"></p></section>' +
       '<div class="feedback-wrap"><section class="feedback info" id="fb" aria-live="polite" hidden></section></div>' +
       '<div class="actions"><button class="btn primary big" id="bCheck">Vérifier</button>' +
-      '<div class="row"><button class="btn soft" id="bFold">Revoir le pliage</button><button class="btn soft" id="bHelp">Besoin d\'aide ?</button></div></div>' +
+      (ch.builder ? '' : '<div class="row"><button class="btn soft" id="bFold">Revoir le pliage</button><button class="btn soft" id="bHelp">Besoin d\'aide ?</button></div>') + '</div>' +
       '</aside></div></div>';
     sv = $('#sv');
     $('#gBack').onclick = confirmQuit;
     $('#gSet').onclick = function () { openSettings(); };
-    $('#gCode').onclick = function () { openSettings(); };
+    if ($('#gCode')) $('#gCode').onclick = function () { openSettings(); };
     app.querySelectorAll('.tool').forEach(function (b) { b.onclick = function () { setTool(b.dataset.tool); }; });
     app.querySelectorAll('.swatch').forEach(function (b) { b.onclick = function () { G.color = Number(b.dataset.col); setTool('paint'); refreshPanel(); }; });
     $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
-    $('#bCheck').onclick = function () { if (G.solved) nextChallenge(); else verify(); };
-    $('#bFold').onclick = toggleFold;
-    $('#bHelp').onclick = help;
+    $('#bCheck').onclick = function () {
+      if (ch.builder) { figureReady(); return; }
+      if (G.solved) { if (S.series.custom) afterDuoWin(); else nextChallenge(); } else verify();
+    };
+    if ($('#bFold')) $('#bFold').onclick = toggleFold;
+    if ($('#bHelp')) $('#bHelp').onclick = help;
     app.querySelectorAll('.disp').forEach(function (b) {
       b.onclick = function () {
         if (G.folding) return;
@@ -313,8 +418,9 @@
     $('#bUndo').disabled = !G.history.length || G.solved;
     $('#bRedo').disabled = !G.future.length || G.solved;
     var bc = $('#bCheck');
-    bc.textContent = G.solved ? (S.idx === E.SERIES_LENGTH - 1 ? 'Voir le bilan' : 'Défi suivant') : 'Vérifier';
+    bc.textContent = ch.builder ? 'Ma figure est prête' : G.solved ? (S.series.custom ? (S.duo ? 'Changer de rôle' : 'Créer ma figure') : S.idx === E.SERIES_LENGTH - 1 ? 'Voir le bilan' : 'Défi suivant') : 'Vérifier';
     var fold = $('#bFold');
+    if (!fold) return;
     var canFold = G.solved || G.attempts >= 2 || G.helpLevel >= 5;
     fold.setAttribute('aria-disabled', String(!canFold));
     fold.textContent = G.ghost ? 'Masquer le pliage' : 'Revoir le pliage';
@@ -414,7 +520,7 @@
     if (ch.kind === 'segments') {
       var segs = G.segs;
       if (G.drag && G.drag.to) segs = moveSegs(G.segs, G.drag.from, G.drag.to);
-      var col = G.solved ? P.ok : P.student;
+      var col = G.solved ? P.ok : ch.builder ? P.model : P.student;
       segs.forEach(function (s) { segLine(s, { stroke: col, 'stroke-width': 0.09 }, L.student); });
       var pts = new Map(); segs.forEach(function (s) { pts.set(K(s[0]), s[0]); pts.set(K(s[1]), s[1]); });
       pts.forEach(function (p) { svg('circle', { cx: p[0], cy: p[1], r: 0.14, fill: col, stroke: P.halo, 'stroke-width': 0.04 }, L.student); });
@@ -1017,7 +1123,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
   function openSettings(axCode) {
-    var inSeries = !!(G && S.series) || !!axCode;
+    var inSeries = !!(G && S.series && S.series.code) || !!axCode;
     var curCode = axCode || (S.series && S.series.code);
     openModal(
       '<h2 id="modalTitle">Paramètres</h2>' +
@@ -1045,12 +1151,13 @@
   }
   function confirmQuit() {
     var hasWork = G && !G.solved && (G.segs.length || G.cells.size);
-    if (!hasWork) { renderMenu(); return; }
+    var back = S.series && S.series.custom ? renderDuoSetup : renderMenu;
+    if (!hasWork) { back(); return; }
     openModal('<h2 id="modalTitle">Quitter ce défi ?</h2><p style="margin:0">Ta construction ne sera pas gardée.</p>' +
       '<div class="row"><button class="btn" id="qNo">Continuer le défi</button><button class="btn primary" id="qYes">Quitter</button></div>',
       function (box) {
         box.querySelector('#qNo').onclick = closeModal;
-        box.querySelector('#qYes').onclick = function () { closeModal(); renderMenu(); };
+        box.querySelector('#qYes').onclick = function () { closeModal(); back(); };
       });
   }
 
@@ -1071,6 +1178,14 @@
     var params = new URLSearchParams(location.search);
     var code = (params.get('code') || params.get('serie') || '').toUpperCase();
     if (!code && params.get('jeu') === 'axeo') { window.SymAxeo.menu(); return; }
+    var fig = params.get('duo') && E.strToFig(params.get('duo'));
+    if (fig) {
+      S.duo = null;
+      var cc = E.makeCustom(fig.segs, fig.dir);
+      cc.maker = (params.get('de') || '').slice(0, 16) || 'ton camarade';
+      startCustom(cc);
+      return;
+    }
     if (code && E.parseCode(code)) {
       var d = parseInt(params.get('defi') || '1', 10);
       startSeries(code, isNaN(d) ? 0 : d - 1);

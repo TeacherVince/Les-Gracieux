@@ -61,6 +61,15 @@
     sparkle: '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="M5.6 5.6l2.8 2.8"/><path d="M15.6 15.6l2.8 2.8"/><path d="M18.4 5.6l-2.8 2.8"/><path d="M8.4 15.6l-2.8 2.8"/>'
   };
 
+  // Icônes illustrées (viewBox 40x40, couleurs dans style.css, classe .illu).
+  // Le type "info" garde son icône simple d'origine.
+  var ICONS_ILLU = {
+    bus: '<path class="i-b i-bf" d="M20 36S9 24 9 16a11 11 0 0 1 22 0c0 8-11 20-11 20z"/><circle cx="20" cy="16" r="4.2" fill="#d9a95e"/>',
+    bag: '<path class="i-g i-gf" d="M20 5a10 10 0 0 0-6 18c1.5 1.3 2 2.5 2 4v1h8v-1c0-1.5.5-2.7 2-4A10 10 0 0 0 20 5z"/><path class="i-b" d="M16.5 32h7M18 36h4"/><path class="i-g" d="M17.5 17l2.5 3 2.5-3M20 20v6"/><path class="i-g" d="M5 9l3 2M35 9l-3 2M3 20h3M34 20h3"/>',
+    trophy: '<path class="i-g i-gf" d="M12 6h16v9a8 8 0 0 1-16 0z"/><path class="i-g" d="M12 9H7v3a5 5 0 0 0 5 5M28 9h5v3a5 5 0 0 1-5 5M20 23v6M13 34h14M15 29h10"/>',
+    sparkle: '<path class="i-g i-gf" d="M20 4c1.5 9 5 13 15 16-10 3-13.5 7-15 16-1.5-9-5-13-15-16 10-3 13.5-7 15-16z"/><path class="i-b" d="M32 5v5M29.5 7.5h5"/>'
+  };
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -87,7 +96,9 @@
     return (
       '<div class="week-item">' +
         '<span class="week-item-icon ' + meta.color + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[meta.icon] + '</svg>' +
+          (ICONS_ILLU[meta.icon]
+            ? '<svg class="illu" viewBox="0 0 40 40" aria-hidden="true">' + ICONS_ILLU[meta.icon] + '</svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[meta.icon] + '</svg>') +
         '</span>' +
         '<span class="week-item-body">' +
           '<span class="week-item-label">' + meta.label + '</span>' +

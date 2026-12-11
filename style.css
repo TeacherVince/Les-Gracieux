@@ -2966,3 +2966,12 @@ textarea:focus-visible,
   color: var(--text-secondary);
   background: var(--bg-panel-soft);
 }
+
+/* Icônes illustrées (bleu + accents dorés) : cartes des matières, portail, infos de la semaine */
+.illu .i-b { fill: none; stroke: #7da2f5; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.illu .i-bf { fill: #7da2f5; fill-opacity: .14; }
+.illu .i-g { fill: none; stroke: #d9a95e; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.illu .i-gf { fill: #d9a95e; fill-opacity: .2; }
+.card-icon svg.illu { width: 28px; height: 28px; }
+body.home-page .card-icon svg.illu { width: 24px; height: 24px; }
+.week-item-icon svg.illu { width: 22px; height: 22px; }

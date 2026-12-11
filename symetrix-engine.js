@@ -766,7 +766,67 @@
     return { code: info.code, level: info.level, series: info.series, challenges: challenges };
   }
 
+  // ---------------------------------------------------------------
+  // Mode Duo : une figure dessinée par un élève devient un défi
+  // ---------------------------------------------------------------
+  function chainLines(segs) {
+    // relie les segments bout à bout en lignes brisées (fermées si elles bouclent)
+    var left = segs.map(function (sg) { return [sg[0], sg[1]]; }), lines = [];
+    while (left.length) {
+      var cur = left.shift(), pts = [cur[0], cur[1]], grown = true;
+      while (grown) {
+        grown = false;
+        for (var i = 0; i < left.length; i++) {
+          var a = left[i][0], b = left[i][1], end = pts[pts.length - 1], start = pts[0];
+          if (key(a) === key(end)) { pts.push(b); } else if (key(b) === key(end)) { pts.push(a); }
+          else if (key(b) === key(start)) { pts.unshift(a); } else if (key(a) === key(start)) { pts.unshift(b); }
+          else continue;
+          left.splice(i, 1); grown = true; break;
+        }
+      }
+      var closed = pts.length > 3 && key(pts[0]) === key(pts[pts.length - 1]);
+      if (closed) pts.pop();
+      lines.push({ p: pts, c: closed && isSimplePolygon(pts) });
+    }
+    return lines;
+  }
+  function customProblem(segs, dir) {
+    var g = GRIDS[2][dir], ax = makeAxis(dir, g.k), edges = primitiveEdges(segs);
+    if (edges.size < 2) return 'Trace au moins deux segments.';
+    if (Array.from(edges).some(function (e) { return edgeOnAxis(e, ax); })) return 'Ne trace pas sur l\'axe lui-même.';
+    var sides = {};
+    segPoints(segs).forEach(function (p) { var d = signedDist(p, ax); if (d) sides[Math.sign(d)] = true; });
+    if (sides[1] && sides[-1]) return 'Ta figure doit rester d\'un seul côté de l\'axe.';
+    if (!sides[1] && !sides[-1]) return 'Ta figure doit être à côté de l\'axe.';
+    return null;
+  }
+  function makeCustom(segs, dir) {
+    var g = GRIDS[2][dir], lines = chainLines(segs);
+    var c = finishSeg({ level: 2, series: 0, custom: true }, lines, dir, g.k, g);
+    c.index = 0;
+    return c;
+  }
+  // figure → texte court pour un lien (chaque coordonnée tient en un caractère)
+  var B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+  function figToStr(segs, dir) {
+    return dir + segs.map(function (sg) { return B36[sg[0][0]] + B36[sg[0][1]] + B36[sg[1][0]] + B36[sg[1][1]]; }).join('');
+  }
+  function strToFig(str) {
+    str = String(str || '').toLowerCase();
+    var dir = str[0], body = str.slice(1);
+    if ((dir !== 'v' && dir !== 'h') || !body.length || body.length % 4 || body.length > 4 * 40) return null;
+    var g = GRIDS[2][dir], segs = [];
+    for (var i = 0; i < body.length; i += 4) {
+      var v = body.substr(i, 4).split('').map(function (c) { return B36.indexOf(c); });
+      if (v.some(function (n) { return n < 0; }) || v[0] > g.W || v[2] > g.W || v[1] > g.H || v[3] > g.H) return null;
+      segs.push([[v[0], v[1]], [v[2], v[3]]]);
+    }
+    if (customProblem(segs, dir)) return null;
+    return { segs: segs, dir: dir };
+  }
+
   var api = {
+    customProblem: customProblem, makeCustom: makeCustom, figToStr: figToStr, strToFig: strToFig, segPoints: segPoints,
     hashStr: hashStr, rng: rng, key: key, unkey: unkey, gcd: gcd,
     makeAxis: makeAxis, reflectOnLine: reflectOnLine, reflectPoint: reflectPoint, reflectCell: reflectCell,
     signedDist: signedDist, onAxis: onAxis, cellSide: cellSide, dist: dist,

@@ -25,7 +25,7 @@
     if (window.SymAxeo) window.SymAxeo.stop();
     running = false; G = null; sv = null;
     u.setUrl(null);
-    u.app.innerHTML = (u.labBg ? '<div class="lab-bg lab-bg-menu">' + u.labBg() + '</div>' : '') +
+    u.app.innerHTML = (u.labBg ? '<div class="lab-bg lab-bg-menu">' + u.labBg('symetrap') + '</div>' : '') +
       '<header class="topbar">' + u.backLink('mBack') + '<span class="logo">' + u.logoSvg() + '<span>SYMÉTRAP</span></span>' +
       '<span class="spacer"></span><button class="btn icon-btn" id="mSet" aria-label="Paramètres">' + u.ICONS.gear + '</button>' + u.nightBtn() + '</header>' +
       '<div class="menu"><h1>Symétrap <small>Je corrige.</small></h1>' +

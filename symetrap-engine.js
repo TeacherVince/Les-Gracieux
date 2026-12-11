@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var E = root.SymEngine || (typeof require !== 'undefined' ? require('./symetrix-engine.js') : null);
-  var SERIES_LENGTH = 6;
+  var SERIES_LENGTH = 5;
 
   function rint(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
   function shuffle(r, arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -88,7 +88,7 @@
     var r = E.rng(E.hashStr('TS.' + info.series + '.' + info.seed));
     var zeroSet = {};
     // les défis « tout est juste » ne tombent jamais en premier
-    shuffle(r, [1, 2, 3, 4, 5]).slice(0, sInfo.zero).forEach(function (i) { zeroSet[i] = true; });
+    shuffle(r, [1, 2, 3, 4]).slice(0, sInfo.zero).forEach(function (i) { zeroSet[i] = true; });
     var challenges = [];
     for (var i = 0; i < SERIES_LENGTH; i++) {
       var c = buildChallenge(info, sInfo, i, zeroSet);
