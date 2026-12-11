@@ -215,11 +215,3 @@ a.btn { text-decoration: none; }
 .p2-bar { position: absolute; left: 10px; right: 10px; bottom: 6px; height: 6px; border-radius: 3px; background: #e6dcc4; overflow: hidden; }
 .p2-bar i { display: block; height: 100%; width: 100%; background: var(--torch); }
 @media (max-height: 560px) and (orientation: landscape) { #plan2d { width: min(50vw, 70vh); transform: translate(-70%, -52%); } }
-
-/* Sous-menus : le décor du temple reste visible derrière */
-.sheet.menu { background: radial-gradient(ellipse at 50% 30%, rgba(26,18,13,.55), rgba(26,18,13,.92) 80%); color: var(--parch); }
-.sheet.menu .sheet-top { background: rgba(26,18,13,.78); border-bottom: 2px solid rgba(233,216,176,.25); color: var(--parch); }
-.sheet.menu .sheet-top .icon { background: rgba(244,232,204,.12); color: var(--parch); border-color: rgba(233,216,176,.45); }
-.sheet.menu .sheet-body > p, .sheet.menu .set h3 { color: var(--parch); }
-.sheet.menu .level, .sheet.menu .set label.line, .sheet.menu .uni { background: rgba(244,232,204,.94); }
-.sheet.menu .level.done { border-color: var(--jade); }

@@ -78,39 +78,6 @@
     if (extraSection && cardsHost) {
       var cards = "";
 
-      // Mathématiques : les liens s'affichent en grandes lignes, les unes
-      // sous les autres (Défi des livrets, Jeux de géométrie, Vidéos,
-      // Défis, Fiches). Les fiches ont leur propre page.
-      if (branche === "Mathématiques") {
-        function row(href, iconClass, iconSvg, title, text, extra, external) {
-          return '<a href="' + href + '" class="card card-row"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' +
-            '<div class="card-icon ' + iconClass + '">' + iconSvg + '</div>' +
-            '<div class="card-row-body"><h3>' + title + '</h3><p>' + text + '</p>' + (extra || '') + '</div>' +
-            '</a>';
-        }
-        var mt = MEDIATHEQUE_BY_BRANCH[branche];
-        cards =
-          row("https://script.google.com/macros/s/AKfycbyaJVlZheVHTY3VkXEiHiEbMo8tUSp3RBBh0FZjObLWysewnLj8nTeQqH9wFMqsbLRj/exec", "icon-gold",
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5"/><path d="M16 6h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4v3h-4z"/></svg>',
-            "Défi des livrets", "Les 6P de Morges-Est s'affrontent !", "", true) +
-          row("jeux-geometrie.html", "icon-blue",
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h8M15 9h6M9 9v6M15 15h6M3 15h8M15 3v6M9 15v6"/></svg>',
-            "Jeux de géométrie", "Se repérer, s'orienter et construire des symétries en jouant.") +
-          row(mt.href, "icon-violet",
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z" fill="currentColor" stroke="none"/></svg>',
-            "Vidéos", escapeHtml(mt.desc)) +
-          row("defis.html#defis-mathematiques", "icon-neutral",
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
-            "Défis Maths", "Des jeux et exercices pour s'entraîner en mathématiques.") +
-          row("mathematiques-fiches.html", "icon-green",
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>',
-            "Fiches", "Les fiches à visionner et à télécharger.");
-        cardsHost.className = "card-stack";
-        cardsHost.innerHTML = cards;
-        extraSection.style.display = "";
-        return finishLinks();
-      }
-
       var mediatheque = MEDIATHEQUE_BY_BRANCH[branche];
       if (mediatheque) {
         cards +=
@@ -194,32 +161,28 @@
       extraSection.style.display = cards ? "" : "none";
     }
 
-    finishLinks();
-
-    function finishLinks() {
     // ---- Liens utiles ----
-      var linksSection = document.getElementById("branch-links-section");
-      var linksHost = document.getElementById("branch-useful-links");
-      if (linksSection && linksHost) {
-        var links = window.LINKS_DATA || [];
-        if (links.length) {
-          linksHost.innerHTML =
-            '<h2 class="section-title"><span class="spark">✦</span> Liens utiles</h2>' +
-            '<div class="doc-list">' +
-            links.map(function (l) {
-              return (
-                '<div class="doc-row">' +
-                  '<div class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/></svg></div>' +
-                  '<div class="doc-info"><h3>' + escapeHtml(l.label) + '</h3></div>' +
-                  '<a class="btn btn-outline" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">Ouvrir ↗</a>' +
-                '</div>'
-              );
-            }).join('') +
-            '</div>';
-          linksSection.style.display = "";
-        } else {
-          linksSection.style.display = "none";
-        }
+    var linksSection = document.getElementById("branch-links-section");
+    var linksHost = document.getElementById("branch-useful-links");
+    if (linksSection && linksHost) {
+      var links = window.LINKS_DATA || [];
+      if (links.length) {
+        linksHost.innerHTML =
+          '<h2 class="section-title"><span class="spark">✦</span> Liens utiles</h2>' +
+          '<div class="doc-list">' +
+          links.map(function (l) {
+            return (
+              '<div class="doc-row">' +
+                '<div class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/></svg></div>' +
+                '<div class="doc-info"><h3>' + escapeHtml(l.label) + '</h3></div>' +
+                '<a class="btn btn-outline" href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener">Ouvrir ↗</a>' +
+              '</div>'
+            );
+          }).join('') +
+          '</div>';
+        linksSection.style.display = "";
+      } else {
+        linksSection.style.display = "none";
       }
     }
   });

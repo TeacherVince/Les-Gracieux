@@ -212,3 +212,7 @@ a.btn { text-decoration: none; }
 .sheet.menu .sheet-body h3 { color: #fff; }
 .sheet.menu .level, .sheet.menu .set label.line, .sheet.menu .uni { background: rgba(255,253,247,.95); color: var(--ink); }
 .sheet.menu .set label.line { color: var(--ink); }
+
+/* univers : 6 cartes sur deux lignes de trois */
+.unis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .unis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
