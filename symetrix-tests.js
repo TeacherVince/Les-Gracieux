@@ -136,7 +136,7 @@
       for (var i = 0; i < 20; i++) { var info = E.parseCode(E.newCode(l, s.n)); eq([info.level, info.series], [l, s.n]); }
     }); });
     ok(E.parseCode('ABCD') === null); ok(E.parseCode('2345') === null); ok(E.parseCode('A0B2') === null); ok(E.parseCode('AB2') === null);
-    ok(E.parseCode('k7m2') !== null);
+    ok(E.parseCode(E.newCode(1, 1).toLowerCase()) !== null);
   });
 
   // --- Générateur ---
@@ -152,7 +152,8 @@
       ok(E.sameSet(E.primitiveEdges(E.reflectSegs(c.target, ax)), E.primitiveEdges(c.model)), label + ' : reflet incohérent');
       ok(!E.segsParallelSymmetric(c.model, ax.dir), label + ' : symétrie parasite');
       var sides = new Set(); c.model.forEach(function (s) { [s[0], s[1]].forEach(function (p) { var d = E.signedDist(p, ax); if (d) sides.add(Math.sign(d)); }); });
-      ok(sides.size === 1, label + ' : le modèle traverse l\'axe');
+      if (c.crossing) ok(sides.size === 2 && c.series === 6, label + ' : figure à cheval mal placée');
+      else ok(sides.size === 1, label + ' : le modèle traverse l\'axe');
       ok(E.compareSegments(c.target, c.target, c.model, ax).ok, label + ' : la solution n\'est pas acceptée');
       ok(c.labels.length >= 2, label + ' : sommets non nommés');
     } else {
@@ -186,7 +187,7 @@
       ok(segs.some(function (sg) { return E.onAxis(sg[0], c.axis) || E.onAxis(sg[1], c.axis); }), label + " : aucun sommet sur l'axe");
       ok(c.modelLines.length >= 2, label + ' : pas de trait intérieur');
     }
-    if (n === 6) {
+    if (n === 6 && !c.crossing) {
       var crossing = false;
       for (var i = 0; i < segs.length; i++) for (var j = i + 1; j < segs.length; j++) if (E.properCross(segs[i][0], segs[i][1], segs[j][0], segs[j][1])) crossing = true;
       ok(crossing, label + ' : aucun trait croisé');
@@ -216,6 +217,20 @@
     var ser = E.makeSeries(E.newCode(2, 4));
     var keys = new Set(ser.challenges.map(function (c) { return JSON.stringify(c.model); }));
     ok(keys.size === ser.challenges.length);
+  });
+
+  test('Série 6 du niveau 2 : deux figures à cheval sur l\'axe, sans segment à retracer par-dessus', function () {
+    for (var k = 0; k < 40; k++) {
+      var ser = E.makeSeries(E.newCode(2, 6));
+      eq(ser.challenges.filter(function (c) { return c.crossing; }).length, 2);
+      ser.challenges.filter(function (c) { return c.crossing; }).forEach(function (c) {
+        var m = E.primitiveEdges(c.model), t = E.primitiveEdges(c.target), shared = 0;
+        t.forEach(function (e) { if (m.has(e)) shared++; });
+        eq(shared, 0);
+        var res = E.compareSegments(c.target, c.target, c.model, c.axis);
+        ok(res.ok);
+      });
+    }
   });
 
   // --- Axéo : reconnaître les axes ---
@@ -256,6 +271,33 @@
   test('Axéo : un code Axéo ne lance pas Miroir, et inversement', function () {
     var a = AX.newCode(3); eq(E.parseCode(a).game, 'axeo'); ok(E.makeSeries(a) === null);
     ok(AX.makeSeries(E.newCode(2, 3)) === null);
+  });
+
+  // --- Symétrap : les erreurs du robot ---
+  var TR = root.TrapEngine || (typeof require !== 'undefined' ? require('./symetrap-engine.js') : null);
+  test('Symétrap : 40 séries par niveau, erreurs du bon nombre, réparables, jamais sur l\'axe', function () {
+    for (var n = 1; n <= 5; n++) for (var k = 0; k < 40; k++) {
+      var ser = TR.makeSeries(TR.newCode(n)), info = TR.SERIES[n - 1];
+      ok(ser, 'série ' + n + ' non générée');
+      var zeros = 0;
+      ser.challenges.forEach(function (c) {
+        var start = c.verts.map(function (v) { return v.start; });
+        eq(TR.wrongIds(c, start).sort().join(), c.errors.slice().sort().join());
+        eq(TR.wrongIds(c, c.verts.map(function (v) { return v.truth; })).length, 0);
+        if (!c.errors.length) zeros++;
+        else ok(c.errors.length >= info.errors[0] && c.errors.length <= info.errors[1]);
+        c.errors.forEach(function (id) {
+          var v = c.verts[id];
+          ok(v.name, 'erreur sur un point sans nom');
+          ok(!E.onAxis(v.start, c.axis) && Math.sign(E.signedDist(v.start, c.axis)) === Math.sign(E.signedDist(v.truth, c.axis)), 'erreur du mauvais côté');
+        });
+      });
+      eq(zeros, info.zero);
+      ok(!ser.challenges[0].errors.length === false || info.zero === 0 || ser.challenges[0].errors.length > 0);
+    }
+  });
+  test('Symétrap : un code Symétrap ne lance ni Miroir ni Axéo', function () {
+    var c = TR.newCode(2); eq(E.parseCode(c).game, 'trap'); ok(E.makeSeries(c) === null); ok(AX.makeSeries(c) === null);
   });
 
   function run() {

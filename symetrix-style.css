@@ -381,3 +381,32 @@ body.night .tool.no-axis[aria-pressed="true"] { background: #3A2A10; border-colo
 .shape-name { font-size: 0.62px; font-weight: 600; font-family: inherit; letter-spacing: 0.01em; }
 
 .enter { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* ---------- Symétrap ---------- */
+.robot { width: 46px; height: 46px; color: #8F9BC4; flex-shrink: 0; }
+.trap-intro { display: flex; align-items: center; gap: 14px; max-width: 640px; margin: 0 0 18px; font-size: 16px; line-height: 1.45; }
+.trap-intro .robot { width: 56px; height: 56px; }
+b.diff { font-weight: 800; }
+.trap-steps .step .w { font-weight: 500; }
+.trap-intro .w { font-weight: 400; }
+.btn .w { font-weight: 500; }
+.trap-steps .steps { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.trap-steps .step { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; opacity: .5; border: 1.5px solid transparent; }
+.trap-steps .step i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; background: var(--line, #DDD); }
+.trap-steps .step.now { opacity: 1; border-color: var(--violet-2); }
+.trap-steps .step.now i { background: var(--violet-2); color: #fff; }
+.trap-steps .step.past { opacity: .8; }
+.trap-steps .step.past i { background: #16A34A; color: #fff; }
+.trap-steps .arrow { opacity: .5; }
+.robot-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.bubble { position: relative; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--card-2, rgba(127,127,160,.12)); font-size: 14px; line-height: 1.35; }
+.bubble::before { content: ""; position: absolute; left: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-left: 0; border-right-color: var(--card-2, rgba(127,127,160,.12)); }
+.end-robot .robot { width: 110px; height: 110px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .trap-steps .steps { font-size: 13px; }
+  .robot-row { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .panel .actions { display: flex !important; flex-direction: column; gap: 5px; }
+  .panel .actions > .btn.big { width: 100%; white-space: nowrap; }
+}

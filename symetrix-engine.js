@@ -175,8 +175,9 @@
     var ok = sameSet(S, T);
     var cS = corners(S), cT = corners(T);
     var tPts = edgePoints(T), sPts = edgePoints(S);
-    var modelSide = 0;
-    segPoints(model).forEach(function (p) { var d = signedDist(p, ax); if (d) modelSide = Math.sign(d); });
+    var modelSide = 0, sides = {};
+    segPoints(model).forEach(function (p) { var d = signedDist(p, ax); if (d) { modelSide = Math.sign(d); sides[modelSide] = true; } });
+    if (sides[1] && sides[-1]) modelSide = 0; // figure à cheval sur l'axe : pas de « mauvais côté »
 
     var correct = [], wrongPts = [], missing = [];
     cS.forEach(function (k) { if (cT.has(k)) correct.push(k); else if (!tPts.has(k)) wrongPts.push(k); });
@@ -463,6 +464,23 @@
     }
     return lines.map(function (l) { return { p: l.p.map(f), c: !!l.c }; });
   }
+  // Figure à cheval sur l'axe : une partie de chaque côté (dernière série du niveau 2)
+  function placeCrossing(lines, dir, g, k, r) {
+    var L = dir === 'v' ? g.H : g.W;
+    var all = []; lines.forEach(function (l) { all = all.concat(l.p); });
+    var b = bbox(all), ulen = b.x1 - b.x0, wlen = b.y1 - b.y0;
+    var room = sideRoom(g, dir, k);
+    if (ulen < 4 || wlen > L) return null;
+    var t = rint(r, 2, ulen - 2); // la partie de la figure qui dépasse de l'autre côté de l'axe
+    if (Math.max(t, ulen - t) > room) return null;
+    var flip = r() < 0.5, woff = rint(r, 0, L - wlen);
+    function f(p) {
+      var u = p[0] - b.x0;
+      if (flip) u = ulen - u;
+      return fromUW([k - t + u, p[1] - b.y0 + woff], dir);
+    }
+    return lines.map(function (l) { return { p: l.p.map(f), c: !!l.c }; });
+  }
   function placeCellsShape(cells, dir, g, k, gapMin, gapMax, r) {
     var L = dir === 'v' ? g.H : g.W;
     var b = bbox(cells.map(function (c) { return [c.x, c.y]; }));
@@ -563,6 +581,11 @@
   var AXEO_SERIES_COUNT = 5;
   var COMBOS = []; [1, 2].forEach(function (l) { SERIES[l].forEach(function (s) { COMBOS.push([l, s.n]); }); });
   for (var axn = 1; axn <= AXEO_SERIES_COUNT; axn++) COMBOS.push(['A', axn]);
+  // Symétrap ('T', 5 séries), puis des places réservées pour de futurs jeux : la liste garde sa longueur,
+  // donc les codes déjà donnés aux élèves ne changeront plus.
+  var TRAP_SERIES_COUNT = 5;
+  for (var tn = 1; tn <= TRAP_SERIES_COUNT; tn++) COMBOS.push(['T', tn]);
+  for (var rn = 1; rn <= 10; rn++) COMBOS.push(['R', rn]);
   var CODE_SPACE = PATTERNS.length * 23 * 23 * 8 * 8;
   function encode(N) {
     var p = N % 6, rest = Math.floor(N / 6);
@@ -593,7 +616,8 @@
     var N = decode(code);
     if (N === null || N < 0) return null;
     var combo = COMBOS[N % COMBOS.length];
-    return { game: combo[0] === 'A' ? 'axeo' : 'miroir', level: combo[0], series: combo[1], seed: Math.floor(N / COMBOS.length), code: encode(N) };
+    if (combo[0] === 'R') return null; // place réservée : pas encore de jeu
+    return { game: combo[0] === 'A' ? 'axeo' : combo[0] === 'T' ? 'trap' : 'miroir', level: combo[0], series: combo[1], seed: Math.floor(N / COMBOS.length), code: encode(N) };
   }
   function newCode(level, series) {
     var ci = -1;
@@ -692,6 +716,23 @@
     g = GRIDS[2][dir];
     k = g.k + (pre.offset ? rint(r, -pre.offset, pre.offset) : 0);
     room = sideRoom(g, dir, k);
+    // Série 6 : deux défis où la figure passe sur l'axe (le haut se reflète en bas et le bas en haut)
+    if (s === 6 && (index === 3 || index === 5)) {
+      var pc = genPolygon(r, { n: rint(r, 6, 8), w: rint(r, 6, 8), h: rint(r, 5, 7), rMin: 0.35, minEdge: 1.4, maxEdge: 6, maxStep: 2, minAngle: 35, minFill: 0.3, concave: 1 });
+      if (!pc) return null;
+      var cl = placeCrossing([{ p: pc, c: true }], dir, g, k, r);
+      if (!cl) return null;
+      var csegs = linesToSegs(cl), cax = makeAxis(dir, k);
+      var cm = primitiveEdges(csegs), ct = primitiveEdges(reflectSegs(csegs, cax));
+      if (sameSet(cm, ct)) return null; // figure déjà symétrique : rien à construire
+      if (segsParallelSymmetric(csegs, dir)) return null;
+      var shared = false; ct.forEach(function (e) { if (cm.has(e)) shared = true; });
+      if (shared) return null; // aucun segment à retracer par-dessus la figure
+      if (Array.from(cm).some(function (e) { return edgeOnAxis(e, cax); })) return null;
+      var cc = finishSeg(base, cl, dir, k, g);
+      cc.crossing = true;
+      return cc;
+    }
     var gapMin = pre.gap[0];
     if (s === 6 && r() < 0.3) gapMin = 0;
     var shape = segShape(r, s, room - gapMin);
@@ -734,7 +775,7 @@
     cellsParallelSymmetric: cellsParallelSymmetric, edgeOnAxis: edgeOnAxis,
     compareSegments: compareSegments, compareCells: compareCells,
     isSimplePolygon: isSimplePolygon, concaveCount: concaveCount, stepOf: stepOf, cornerAngle: cornerAngle, properCross: properCross,
-    COLORS: COLORS, SERIES: SERIES, AXEO_SERIES_COUNT: AXEO_SERIES_COUNT, SERIES_LENGTH: SERIES_LENGTH, GRIDS: GRIDS, CODE_SPACE: CODE_SPACE,
+    COLORS: COLORS, SERIES: SERIES, AXEO_SERIES_COUNT: AXEO_SERIES_COUNT, TRAP_SERIES_COUNT: TRAP_SERIES_COUNT, SERIES_LENGTH: SERIES_LENGTH, GRIDS: GRIDS, CODE_SPACE: CODE_SPACE,
     encode: encode, decode: decode, parseCode: parseCode, newCode: newCode, makeSeries: makeSeries, genChallenge: genChallenge
   };
   root.SymEngine = api;

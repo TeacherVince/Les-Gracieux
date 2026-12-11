@@ -15,21 +15,22 @@
   function menu() {
     var u = U();
     u.leaveMiroir();
+    if (window.SymTrap) window.SymTrap.stop();
     running = false; G = null; sv = null;
     u.setUrl(null);
     var list = A.SERIES;
     u.app.innerHTML = (u.labBg ? '<div class="lab-bg lab-bg-menu">' + u.labBg() + '</div>' : '') +
-      '<header class="topbar"><span class="logo">' + u.logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill axeo-pill">Axéo</span>' +
+      '<header class="topbar">' + u.backLink('mBack') + '<span class="logo">' + u.logoSvg() + '<span>AXÉO</span></span>' +
       '<span class="spacer"></span><button class="btn icon-btn" id="mSet" aria-label="Paramètres">' + u.ICONS.gear + '</button>' +
-      u.nightBtn() + '<button class="btn" id="mBack">Retour au laboratoire</button></header>' +
+      u.nightBtn() + '</header>' +
       '<div class="menu"><h1>Axéo <small>Je reconnais.</small></h1>' +
       '<h2>Série</h2><div class="series-grid">' +
       list.map(function (s) {
         var isDone = u.done['A-' + s.n];
         return '<button class="series-card" data-s="' + s.n + '" aria-pressed="' + (s.n === S.seriesN) + '"><span class="n">Série ' + s.n + '</span><b>' + u.esc(s.name) + '</b><span class="d">' + u.esc(s.desc) + '</span>' + (isDone ? '<span class="done">✓ réussie</span>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div></div>';
-    u.$('#mBack').onclick = u.renderHome;
+      '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div>' + u.codeFormHtml() + '</div>';
+    u.bindCodeForm();
     u.$('#mSet').onclick = function () { u.openSettings(); };
     u.app.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { S.seriesN = Number(b.dataset.s); menu(); }; });
     u.$('#mGo').onclick = function () { start(A.newCode(S.seriesN), 0); };
@@ -42,7 +43,7 @@
   function start(code, idx) {
     var u = U();
     var ser = A.makeSeries(code);
-    if (!ser) { u.toast("Ce code n'existe pas."); u.renderHome(); return; }
+    if (!ser) { u.toast("Ce code n'existe pas."); menu(); return; }
     u.leaveMiroir();
     S.series = ser; S.seriesN = ser.series; S.results = [];
     running = true;
@@ -68,14 +69,14 @@
     for (var i = 0; i < n; i++) dots += '<span class="dot ' + (i < S.idx ? 'done' : i === S.idx ? 'now' : '') + '"></span>';
     u.app.innerHTML =
       '<div class="game">' +
-      '<header class="topbar"><span class="logo">' + u.logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill axeo-pill">Axéo</span>' +
+      '<header class="topbar"><span class="logo">' + u.logoSvg() + '<span>AXÉO</span></span>' +
       '<span class="crumb">Série ' + S.series.series + '</span><span class="crumb series">' + u.esc(sInfo.name) + '</span>' +
       '<span class="crumb">Défi ' + (S.idx + 1) + ' / ' + n + '</span><span class="dots" aria-hidden="true">' + dots + '</span>' +
       '<span class="spacer"></span><button class="code-chip" id="gCode" title="Code de la série">Code : ' + u.esc(S.series.code) + '</button>' +
       '<button class="btn icon-btn" id="gSet" aria-label="Paramètres">' + u.ICONS.gear + '</button>' +
       u.nightBtn() + '<button class="btn" id="gBack">Retour</button></header>' +
       '<div class="game-body"><main class="board">' +
-      '<div class="board-head"><p class="consigne">Trace tous les axes de symétrie de la figure.</p>' +
+      '<div class="board-head"><p class="consigne">' + (ch.pair ? 'Ces deux images sont-elles symétriques ? Trace l\'axe, ou touche « Aucun axe ».' : 'Trace tous les axes de symétrie de la figure.') + '</p>' +
       '<div class="legend" aria-hidden="true"><span><i style="background:var(--blue)"></i>Figure</span><span><i style="border-top:3px dashed var(--violet-2);height:0"></i>Tes axes</span></div></div>' +
       '<div class="board-svg"><svg id="sv" role="img" aria-label="Quadrillage"></svg></div></main>' +
       '<aside class="panel"><section class="card tools"><span class="label">Outils</span><div class="tool-grid">' +
@@ -305,11 +306,18 @@
   }
   var FEM = { croix: true, 'flèche': true };
   function subject() {
-    if (ch.letter) return 'La lettre ' + ch.letter;
-    if (ch.name) return (FEM[ch.name] ? 'Cette ' : /^[aeiouyhéèêâîô]/i.test(ch.name) ? 'Cet ' : 'Ce ') + ch.name;
+    if (ch.pair) return 'Ce dessin';
+    if (ch.letter) return (ch.digit ? 'Le chiffre ' : 'La lettre ') + ch.letter;
+    if (ch.name) return (ch.fem || FEM[ch.name] ? 'Cette ' : /^[aeiouyhéèêâîô]/i.test(ch.name) ? 'Cet ' : 'Ce ') + ch.name;
     return 'Cette figure';
   }
   function axesPhrase(n) { return n === 0 ? "n'a aucun axe de symétrie." : 'a ' + n + ' axe' + (n > 1 ? 's' : '') + ' de symétrie.'; }
+  function bravoTitle(total) {
+    if (ch.pair === 'mirror') return 'Bravo ! Les deux images sont symétriques par rapport à cet axe.';
+    if (ch.pair === 'slide') return 'Bravo ! Ces deux images ne sont pas symétriques.';
+    if (ch.pair === 'turn') return 'Bravo ! Ces deux images ne sont pas symétriques.';
+    return 'Bravo ! ' + subject() + ' ' + axesPhrase(total);
+  }
 
   function verify() {
     if (G.folding) return;
@@ -330,9 +338,11 @@
         if (G !== mine) return; // l'élève est déjà passé au défi suivant
         var lines = [];
         if (G.attempts === 1 && !G.helps) lines.push('Du premier coup !');
-        if (res.total === 0) lines.push(ch.halfTurn ? 'Elle peut faire un demi-tour sur elle-même, mais aucun pliage ne marche.' : 'Aucun pliage ne fait se superposer les deux moitiés.');
+        if (ch.pair === 'slide') lines.push("L'image a seulement glissé : elle n'est pas retournée comme dans un miroir.");
+        else if (ch.pair === 'turn') lines.push("L'image a tourné d'un demi-tour : ce n'est pas un reflet.");
+        else if (res.total === 0) lines.push(ch.halfTurn ? 'Elle peut faire un demi-tour sur elle-même, mais aucun pliage ne marche.' : 'Aucun pliage ne fait se superposer les deux moitiés.');
         else if (res.total > 1) lines.push('Chaque pliage fait se superposer les deux moitiés.');
-        setFeedback('ok', 'Bravo ! ' + subject() + ' ' + axesPhrase(res.total), lines);
+        setFeedback('ok', bravoTitle(res.total), lines);
         refreshPanel();
       });
       return;
@@ -374,32 +384,101 @@
     var N = normalOf(ak), f = 1 - Math.cos(theta);
     return [1 - f * N.nx * N.nx, -f * N.nx * N.ny, -f * N.nx * N.ny, 1 - f * N.ny * N.ny, -f * N.c * N.nx, -f * N.c * N.ny];
   }
-  function playFold(ak, success) {
-    var u = U(), pal = P();
-    var mine = G;
+  // moitié du quadrillage située d'un côté de l'axe (polygone)
+  function halfPlane(ak, sign) {
+    var N = normalOf(ak), x0 = 0, y0 = 0, x1 = ch.W, y1 = ch.H;
+    var rect = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], out = [];
+    function sd(p) { return sign * (N.nx * p[0] + N.ny * p[1] + N.c); }
+    for (var i = 0; i < 4; i++) {
+      var a = rect[i], b = rect[(i + 1) % 4], da = sd(a), db = sd(b);
+      if (da >= 0) out.push(a);
+      if ((da >= 0) !== (db >= 0)) { var t = da / (da - db); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+    }
+    return out;
+  }
+  var clipSeq = 0;
+  function clipFor(poly, parent) {
+    var id = 'axclip' + (++clipSeq);
+    var cp = svg('clipPath', { id: id }, parent);
+    svg('polygon', { points: poly.map(function (p) { return p.join(','); }).join(' ') }, cp);
+    return 'url(#' + id + ')';
+  }
+  function animate(dur, from, to, onStep) {
     return new Promise(function (resolve) {
-      L.ghost.innerHTML = '';
-      var glow = axisLine(ak, { stroke: success ? pal.ok : pal.warn, 'stroke-width': 0.28, opacity: 0.22 }, L.ghost);
-      var g = svg('g', {}, L.ghost);
-      drawFigure(g, success ? pal.ok : pal.warn, 0.1, 0.14, success ? null : '0.2 0.12');
-      var dur = u.prefs.reduce ? 0 : (u.SPEEDS[u.prefs.speed] || 1500) * 0.8;
-      G.folding = true;
+      if (!dur) { onStep(to); resolve(); return; }
       var t0 = null;
       function frame(ts) {
-        if (G !== mine || !sv || !sv.isConnected) { mine.folding = false; resolve(); return; }
+        if (!sv || !sv.isConnected) { resolve(); return; }
         if (t0 === null) t0 = ts;
-        var k = dur ? Math.min(1, (ts - t0) / dur) : 1;
+        var k = Math.min(1, (ts - t0) / dur);
         var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        g.setAttribute('transform', 'matrix(' + foldMatrix(ak, e * Math.PI).join(' ') + ')');
-        if (k < 1) requestAnimationFrame(frame);
-        else {
-          mine.folding = false;
-          if (success) setTimeout(function () { if (glow && glow.parentNode) { g.remove(); glow.remove(); } resolve(); }, dur ? 350 : 0);
-          else resolve();
-        }
+        onStep(from + (to - from) * e);
+        if (k < 1) requestAnimationFrame(frame); else resolve();
       }
       requestAnimationFrame(frame);
     });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Pliage d'une vraie feuille : la moitié de la feuille se soulève, passe par-dessus l'axe
+  // et vient se poser sur l'autre moitié (comme du papier calque). Puis la feuille se déplie.
+  function playFold(ak, success) {
+    var u = U(), pal = P(), mine = G;
+    var speed = u.prefs.reduce ? 0 : (u.SPEEDS[u.prefs.speed] || 1500);
+    L.ghost.innerHTML = '';
+    G.folding = true;
+    var defs = svg('defs', {}, L.ghost);
+    var stayPoly = halfPlane(ak, 1), foldPoly = halfPlane(ak, -1);
+    var col = success ? pal.ok : pal.warn;
+    // l'axe brille pendant le pliage
+    var glow = axisLine(ak, { stroke: col, 'stroke-width': 0.3, opacity: 0.25 }, L.ghost);
+    // ombre portée de la feuille soulevée
+    var shadow = svg('polygon', { points: foldPoly.map(function (p) { return p.join(','); }).join(' '), fill: '#000', opacity: 0 }, L.ghost);
+    // la feuille qui se plie : papier, quadrillage, demi-figure
+    var sheet = svg('g', {}, L.ghost);
+    var inner = svg('g', { 'clip-path': clipFor(foldPoly, defs) }, sheet);
+    var paper = svg('polygon', { points: foldPoly.map(function (p) { return p.join(','); }).join(' '), fill: u.prefs.night ? '#1F2552' : '#FFFFFF', stroke: pal.border, 'stroke-width': 0.06 }, inner);
+    var gridG = svg('g', { opacity: 0.8 }, inner);
+    for (var x = 1; x < ch.W; x++) svg('line', { x1: x, y1: 0, x2: x, y2: ch.H, stroke: pal.grid, 'stroke-width': 0.025 }, gridG);
+    for (var y = 1; y < ch.H; y++) svg('line', { x1: 0, y1: y, x2: ch.W, y2: y, stroke: pal.grid, 'stroke-width': 0.025 }, gridG);
+    var front = svg('g', {}, inner), back = svg('g', { opacity: 0 }, inner);
+    drawFigure(front, pal.model, 0.1, 0.1, null);
+    drawFigure(back, col, 0.13, 0.2, success ? null : '0.22 0.12');
+    // la moitié qui ne bouge pas, au-dessus du fond mais sous la feuille
+    L.figure.style.visibility = 'hidden';
+    var stay = svg('g', { 'clip-path': clipFor(stayPoly, defs) }, L.ghost);
+    drawFigure(stay, pal.model, 0.1, 0.1, null);
+    L.ghost.insertBefore(stay, shadow);
+    var N = normalOf(ak);
+    function setT(theta) {
+      sheet.setAttribute('transform', 'matrix(' + foldMatrix(ak, theta).join(' ') + ')');
+      var sn = Math.sin(theta), c = Math.cos(theta);
+      shadow.setAttribute('opacity', ((u.prefs.night ? 0.45 : 0.2) * sn).toFixed(3));
+      shadow.setAttribute('transform', 'translate(' + (0.18 * sn) + ',' + (0.28 * sn) + ') matrix(' + foldMatrix(ak, theta).join(' ') + ')');
+      // la feuille devient transparente en se posant (papier calque) pour voir si tout se superpose
+      paper.setAttribute('fill-opacity', (c > 0 ? 0.96 : 0.96 - 0.78 * Math.min(1, -c * 1.4)).toFixed(3));
+      gridG.setAttribute('opacity', (c > 0 ? 0.8 : 0.25).toFixed(2));
+      front.setAttribute('opacity', c > 0 ? 1 : 0);
+      back.setAttribute('opacity', c > 0 ? 0 : Math.min(1, -c * 1.6).toFixed(3));
+    }
+    function cleanup() {
+      if (L.figure) L.figure.style.visibility = '';
+      mine.folding = false;
+    }
+    setT(0.0001);
+    return animate(speed, 0, Math.PI, setT)
+      .then(function () { return wait(speed ? (success ? 650 : 1100) : 0); })
+      .then(function () { return animate(speed * 0.6, Math.PI, 0, setT); })
+      .then(function () {
+        if (G !== mine) { mine.folding = false; return; }
+        L.ghost.innerHTML = '';
+        cleanup();
+        if (!success) {
+          // on laisse le reflet orange en pointillés pour montrer ce qui ne colle pas
+          var gh = svg('g', { transform: 'matrix(' + foldMatrix(ak, Math.PI).join(' ') + ')' }, L.ghost);
+          drawFigure(gh, pal.warn, 0.1, 0.1, '0.2 0.12');
+          axisLine(ak, { stroke: pal.warn, 'stroke-width': 0.28, opacity: 0.18 }, L.ghost);
+        }
+      });
   }
   function playFolds(keys, success) {
     var p = Promise.resolve();
@@ -487,16 +566,15 @@
     G = null; sv = null;
     u.setUrl(null);
     u.app.innerHTML =
-      '<header class="topbar"><span class="logo">' + u.logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill axeo-pill">Axéo</span><span class="spacer"></span>' + u.nightBtn() + '</header>' +
+      '<header class="topbar"><span class="logo">' + u.logoSvg() + '<span>AXÉO</span></span><span class="spacer"></span>' + u.nightBtn() + '</header>' +
       '<div class="end"><svg class="trophy" viewBox="0 0 140 140" aria-hidden="true"><rect x="35" y="35" width="70" height="70" fill="#2563EB" fill-opacity=".12" stroke="#2563EB" stroke-width="5"/>' +
       '<g stroke="#16A34A" stroke-width="4" stroke-dasharray="8 6"><line x1="70" y1="14" x2="70" y2="126"/><line x1="14" y1="70" x2="126" y2="70"/><line x1="22" y1="22" x2="118" y2="118"/><line x1="118" y1="22" x2="22" y2="118"/></g></svg>' +
       '<h1>Série terminée !</h1><p>Tu as réussi les ' + A.SERIES_LENGTH + ' défis de la série « ' + u.esc(info.name) + ' ».</p>' +
       '<ul class="stats"><li><b>' + first + '</b>du premier coup</li><li><b>' + Math.max(0, after) + '</b>après une correction</li><li><b>' + withHelp + '</b>avec de l\'aide</li></ul>' +
-      '<div class="end-actions"><button class="btn primary big" id="eAgain">Nouvelle série</button><button class="btn big" id="eMenu">Choisir une autre série</button><button class="btn big" id="eHome">Retour au laboratoire</button></div>' +
+      '<div class="end-actions"><button class="btn primary big" id="eAgain">Nouvelle série</button><button class="btn big" id="eMenu">Choisir une autre série</button><a class="btn big" id="eHome" href="' + u.esc(window.SITE_BACK || 'jeux-geometrie.html') + '">Jeux de géométrie</a></div>' +
       '<p>Code de cette série : <b>' + u.esc(ser.code) + '</b></p></div>';
     u.$('#eAgain').onclick = function () { start(A.newCode(ser.series), 0); };
     u.$('#eMenu').onclick = menu;
-    u.$('#eHome').onclick = u.renderHome;
     u.bindNight();
   }
   function confirmQuit() {

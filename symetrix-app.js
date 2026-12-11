@@ -68,6 +68,7 @@
         b.setAttribute('aria-label', prefs.night ? 'Mode jour' : 'Mode nuit'); b.title = b.getAttribute('aria-label');
         if (G && sv) { var gh = G.ghost; drawStatic(); if (gh) { G.ghost = false; } drawDynamic(); refreshPanel(); }
         if (window.SymAxeo && window.SymAxeo.active()) window.SymAxeo.redraw();
+        if (window.SymTrap && window.SymTrap.active()) window.SymTrap.redraw();
       };
     });
   }
@@ -87,30 +88,24 @@
   // ---------------------------------------------------------------
   // Accueil
   // ---------------------------------------------------------------
+  // Pas de page d'accueil : on arrive directement dans le jeu (comme LabyCode, PhotoCité, GéoCodeur).
+  var START = window.SYM_START || 'miroir';
   function renderHome() {
     G = null;
+    if (START === 'axeo' && window.SymAxeo) { window.SymAxeo.menu(); return; }
+    if (START === 'trap' && window.SymTrap) { window.SymTrap.menu(); return; }
     if (window.SymAxeo) window.SymAxeo.stop();
-    setUrl(null);
-    app.innerHTML =
-      '<div class="lab-bg" aria-hidden="true">' + labBg() + '</div>' +
-      '<div class="home lore-home">' +
-      '<div class="home-top"><a class="btn" href="' + esc(SITE_BACK) + '">' + ICONS.back + 'Jeux de géométrie</a>' +
-      '<span style="display:flex;gap:10px">' + nightBtn() + '<button class="btn icon-btn" id="hSet" aria-label="Paramètres">' + ICONS.gear + '</button></span></div>' +
-      '<div class="hero">' + logoSvg('hero-logo') + '<h1>SYMÉTRIX</h1><p class="sub">Le laboratoire des miroirs</p></div>' +
-      '<section class="lore" aria-label="L\'histoire de Symétrix">' +
-      '<p class="lore-kicker">Le secret du laboratoire</p>' +
-      '<p>Sous l\'école, le professeur Axis cache un laboratoire de <b>miroirs magiques</b>. Chaque figure y vit avec son reflet, de l\'autre côté d\'une ligne de lumière : l\'<b>axe de symétrie</b>.</p>' +
-      '<p>Mais une nuit, le grand miroir s\'est brisé. Les reflets se sont éteints, un à un… et les figures sont restées seules dans le noir.</p>' +
-      '<p class="lore-call">Apprenti(e) du laboratoire, c\'est à toi de rallumer les reflets. Construis le symétrique de chaque figure, et la lumière reviendra.</p>' +
-      '</section>' +
-      '<div class="enter"><button class="btn primary big" id="goMiroir">Entrer dans le laboratoire</button><button class="btn big" id="goAxeo">Axéo : trouver les axes</button></div>' +
-      '<form class="code-form" id="codeForm"><label for="codeIn">Tu as un code de défi ?</label><input id="codeIn" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="K7M2" aria-label="Code de défi"><button class="btn soft" type="submit">Jouer</button></form>' +
-      '</div>';
-    $('#goMiroir').onclick = renderMenu;
-    $('#goAxeo').onclick = function () { window.SymAxeo.menu(); };
-    bindNight();
-    $('#hSet').onclick = function () { openSettings(); };
-    $('#codeForm').onsubmit = function (e) {
+    if (window.SymTrap) window.SymTrap.stop();
+    renderMenu();
+  }
+  function backLink(id) { return '<a class="btn" id="' + id + '" href="' + esc(SITE_BACK) + '">' + ICONS.back + 'Jeux de géométrie</a>'; }
+  function codeFormHtml() {
+    return '<form class="code-form" id="codeForm"><label for="codeIn">Tu as un code de défi ?</label><input id="codeIn" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="K7M2" aria-label="Code de défi"><button class="btn soft" type="submit">Jouer</button></form>';
+  }
+  function bindCodeForm() {
+    var f = $('#codeForm');
+    if (!f) return;
+    f.onsubmit = function (e) {
       e.preventDefault();
       var code = $('#codeIn').value.trim().toUpperCase();
       if (!E.parseCode(code)) { toast("Ce code n'existe pas. Vérifie-le."); return; }
@@ -154,10 +149,10 @@
     if (S.seriesN > list.length) S.seriesN = 1;
     var cur = list[S.seriesN - 1];
     var html =
-      '<header class="topbar"><span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill">Miroir</span>' +
+      '<header class="topbar">' + backLink('mBack') + '<span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span>' +
       '<span class="spacer"></span><button class="btn icon-btn" id="mSet" aria-label="Paramètres">' + ICONS.gear + '</button>' +
-      nightBtn() + '<button class="btn" id="mBack">Retour au laboratoire</button></header>' +
-      '<div class="menu"><h1>Miroir <small>Je construis.</small></h1>' +
+      nightBtn() + '</header>' +
+      '<div class="menu"><h1>Symétrix <small>Je construis.</small></h1>' +
       '<h2>Niveau</h2><div class="choice-row">' +
       levelChoice(1, 'Niveau 1', 'Cases à remplir', '<svg class="ic" viewBox="0 0 46 46" aria-hidden="true"><rect x="4" y="12" width="10" height="10" fill="#2563EB"/><rect x="14" y="22" width="10" height="10" fill="#2563EB" fill-opacity=".5"/><rect x="32" y="12" width="10" height="10" fill="#7C3AED"/><line x1="28" y1="4" x2="28" y2="42" stroke="#0E9F8E" stroke-width="2.5" stroke-dasharray="4 3"/></svg>') +
       levelChoice(2, 'Niveau 2', 'Avec des segments', '<svg class="ic" viewBox="0 0 46 46" aria-hidden="true"><path d="M6 36 L16 10 L20 32" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round"/><path d="M40 36 L30 10 L26 32" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linejoin="round"/><line x1="23" y1="4" x2="23" y2="42" stroke="#0E9F8E" stroke-width="2.5" stroke-dasharray="4 3"/></svg>') +
@@ -166,9 +161,9 @@
         var isDone = done['M' + S.level + '-' + s.n];
         return '<button class="series-card" data-s="' + s.n + '" aria-pressed="' + (s.n === S.seriesN) + '"><span class="n">Série ' + s.n + '</span><b>' + esc(s.name) + '</b><span class="d">' + esc(s.desc) + '</span>' + (isDone ? '<span class="done">✓ réussie</span>' : '') + '</button>';
       }).join('') + '</div>' +
-      '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div></div>';
+      '<div class="start"><button class="btn primary big" id="mGo">Commencer la série</button></div>' + codeFormHtml() + '</div>';
     app.innerHTML = '<div class="lab-bg lab-bg-menu">' + labBg() + '</div>' + html;
-    $('#mBack').onclick = renderHome;
+    bindCodeForm();
     $('#mSet').onclick = function () { openSettings(); };
     app.querySelectorAll('[data-level]').forEach(function (b) { b.onclick = function () { S.level = Number(b.dataset.level); S.seriesN = 1; renderMenu(); }; });
     app.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { S.seriesN = Number(b.dataset.s); renderMenu(); }; });
@@ -198,7 +193,8 @@
   }
   function startSeries(code, startIdx) {
     var info = E.parseCode(code);
-    if (info && info.game === 'axeo') { G = null; window.SymAxeo.start(code, startIdx || 0); return; }
+    if (info && info.game === 'axeo') { G = null; if (window.SymTrap) window.SymTrap.stop(); window.SymAxeo.start(code, startIdx || 0); return; }
+    if (info && info.game === 'trap') { G = null; if (window.SymAxeo) window.SymAxeo.stop(); window.SymTrap.start(code, startIdx || 0); return; }
     var ser = E.makeSeries(code);
     if (!ser) { toast("Ce code n'existe pas."); renderHome(); return; }
     S.series = ser; S.level = ser.level; S.seriesN = ser.series;
@@ -234,7 +230,7 @@
     }).join('') + '</div>' : '';
     app.innerHTML =
       '<div class="game">' +
-      '<header class="topbar"><span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill">Miroir</span>' +
+      '<header class="topbar"><span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span>' +
       '<span class="crumb">Niveau ' + ch.level + ' · Série ' + ch.series + '</span>' +
       '<span class="crumb series">' + esc(sInfo.name) + '</span>' +
       '<span class="crumb">Défi ' + (S.idx + 1) + ' / ' + n + '</span><span class="dots" aria-hidden="true">' + dots + '</span>' +
@@ -242,7 +238,7 @@
       '<button class="btn icon-btn" id="gSet" aria-label="Paramètres">' + ICONS.gear + '</button>' +
       nightBtn() + '<button class="btn" id="gBack">Retour</button></header>' +
       '<div class="game-body"><main class="board">' +
-      '<div class="board-head"><p class="consigne">' + (isSeg ? 'Construis le symétrique de la figure bleue.' : "Complète les cases de l'autre côté de l'axe.") + '</p>' +
+      '<div class="board-head"><p class="consigne">' + (isSeg ? (ch.crossing ? (ch.axis.dir === 'h' ? 'La figure passe sur l\'axe : le haut se reflète en bas, et le bas en haut.' : 'La figure passe sur l\'axe : la gauche se reflète à droite, et la droite à gauche.') : 'Construis le symétrique de la figure bleue.') : "Complète les cases de l'autre côté de l'axe.") + '</p>' +
       (isSeg ? '<div class="legend" aria-hidden="true"><span><i style="background:var(--blue)"></i>Modèle</span><span><i style="background:var(--violet-2)"></i>Ta figure</span><span><i style="border-top:3px dashed var(--axis);height:0"></i>Axe</span></div>' : '') + '</div>' +
       '<div class="board-svg"><svg id="sv" role="img" aria-label="Quadrillage de construction"></svg></div></main>' +
       '<aside class="panel"><section class="card tools"><span class="label">Outils</span><div class="tool-grid">' + tools + '</div>' + palette +
@@ -994,16 +990,15 @@
     G = null;
     setUrl(null);
     app.innerHTML =
-      '<header class="topbar"><span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span><span class="pill">Miroir</span><span class="spacer"></span>' + nightBtn() + '</header>' +
+      '<header class="topbar"><span class="logo">' + logoSvg() + '<span>SYMÉTRIX</span></span><span class="spacer"></span>' + nightBtn() + '</header>' +
       '<div class="end"><svg class="trophy" viewBox="0 0 140 140" aria-hidden="true"><path d="M62 30 L22 112 H62 Z" fill="#2563EB" fill-opacity=".15" stroke="#2563EB" stroke-width="5" stroke-linejoin="round"/>' +
       '<path d="M78 30 L118 112 H78 Z" fill="#16A34A" fill-opacity=".15" stroke="#16A34A" stroke-width="5" stroke-linejoin="round"/><line x1="70" y1="12" x2="70" y2="130" stroke="#0E9F8E" stroke-width="4" stroke-dasharray="8 6"/></svg>' +
       '<h1>Série terminée !</h1><p>Tu as réussi les ' + E.SERIES_LENGTH + ' défis de la série « ' + esc(info.name) + ' ».</p>' +
       '<ul class="stats"><li><b>' + first + '</b>du premier coup</li><li><b>' + Math.max(0, after) + '</b>après une correction</li><li><b>' + withHelp + '</b>avec de l\'aide</li></ul>' +
-      '<div class="end-actions"><button class="btn primary big" id="eAgain">Nouvelle série</button><button class="btn big" id="eMenu">Choisir une autre série</button><button class="btn big" id="eHome">Retour au laboratoire</button></div>' +
+      '<div class="end-actions"><button class="btn primary big" id="eAgain">Nouvelle série</button><button class="btn big" id="eMenu">Choisir une autre série</button><a class="btn big" id="eHome" href="' + esc(SITE_BACK) + '">Jeux de géométrie</a></div>' +
       '<p>Code de cette série : <b>' + esc(ser.code) + '</b></p></div>';
     $('#eAgain').onclick = function () { startSeries(E.newCode(ser.level, ser.series), 0); };
     $('#eMenu').onclick = renderMenu;
-    $('#eHome').onclick = renderHome;
     bindNight();
   }
 
@@ -1064,6 +1059,7 @@
     E: E, app: app, svg: svg, esc: esc, $: $, toast: toast, plural: plural, prefs: prefs, save: save,
     pal: function () { return P; }, SPEEDS: SPEEDS, ICONS: ICONS, nightBtn: nightBtn, bindNight: bindNight, logoSvg: logoSvg,
     openModal: openModal, closeModal: closeModal, openSettings: openSettings, renderHome: renderHome, setUrl: setUrl,
+    backLink: backLink, codeFormHtml: codeFormHtml, bindCodeForm: bindCodeForm,
     modalOpen: function () { return !modal.hidden; }, done: done,
     labBg: labBg, leaveMiroir: function () { G = null; sv = null; }
   };
