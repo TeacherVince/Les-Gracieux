@@ -79,7 +79,7 @@ window.DEFIS_DATA = {
       {
         id: "calcul-mental",
         name: "Calcul mental",
-        tagline: "Additions, soustractions, multiplications — vite et bien.",
+        tagline: "Additions, soustractions, multiplications.",
         icon: "brain",
         color: "blue",
         status: "disponible"
@@ -95,8 +95,8 @@ window.DEFIS_DATA = {
       {
         id: "operations",
         name: "Opérations",
-        tagline: "Poser et résoudre les 4 opérations.",
-        icon: "grid",
+        tagline: "Poser et résoudre les 3 opérations.",
+        icon: "ops",
         color: "green",
         status: "disponible"
       },
@@ -119,7 +119,7 @@ window.DEFIS_DATA = {
       {
         id: "problemes",
         name: "Résolution de problèmes",
-        tagline: "Comprendre une situation et trouver la bonne opération.",
+        tagline: "Comprendre une situation et trouver\nla bonne opération.",
         icon: "bulb",
         color: "gold",
         status: "disponible"
