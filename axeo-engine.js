@@ -200,7 +200,10 @@
   var LETTERS_2 = ['H', 'I', 'O', 'X', '8'];
   var LETTERS_0 = ['F', 'L', 'N', 'P', 'S', 'Z', 'R', 'G', 'J', '1', '2', '4', '7'];
   // motifs sans axe, pour les paires « motif | reflet » (d | b)
-  var MOTIFS = ['d', 'F', 'L', 'P', 'R', 'G', 'J', '1', '4', '7'];
+  // Pas de P : un P et son reflet ou son demi-tour (d) forment un mot déplacé à l'école.
+  var MOTIFS = ['d', 'F', 'L', 'R', 'G', 'J', '1', '4', '7'];
+  // Pour le piège du demi-tour : pas de d non plus (son demi-tour donne un p, d'où « pd »).
+  var MOTIFS_TURN = MOTIFS.filter(function (m) { return m !== 'd'; });
   function isDigit(id) { return /^[0-9]$/.test(id); }
 
   // ---------------------------------------------------------------
@@ -438,7 +441,7 @@
       { kind: 'four', count: 4, h: 4, n: 2 },
       pick(r, [{ kind: 'pin', count: 0, h: 4, n: 2 }, { kind: 'nearly', count: 0, h: 4, n: 3, rot: turn() }]),
       { kind: 'pair', abstract: true, dir: 'd', count: 1 },
-      { kind: 'pair', id: pick(r, MOTIFS), dir: 'v', trap: 'turn', count: 0 }
+      { kind: 'pair', id: pick(r, MOTIFS_TURN), dir: 'v', trap: 'turn', count: 0 }
     ]);
   }
   function makeSeries(code) {
