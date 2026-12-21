@@ -1,5 +1,5 @@
 /* Défi des livrets — Les Gracieux
-   Accueil (top 3 + élèves) → code secret → menu → concours / entraînement
+   Accueil (top 3 + élèves) → menu → concours / entraînement
    → fin de partie (Recommencer / Menu) → top 10.
 
    Règles :
@@ -27,7 +27,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var state = {
-    eleve: null, code: null, me: null, top: null,
+    eleve: null, me: null, top: null,
     livrets: [], mode: null, lastConfig: null, retourTop: "accueil"
   };
 
@@ -79,7 +79,7 @@
   }
 
   /* ---------- Écrans ---------- */
-  var SCREENS = ["accueil", "code", "menu", "compte", "jeu", "fin", "top"];
+  var SCREENS = ["accueil", "menu", "compte", "jeu", "fin", "top"];
   function show(name) {
     SCREENS.forEach(function (s) { $("scr-" + s).hidden = (s !== name); });
     document.body.classList.toggle("lv-playing", name === "compte" || name === "jeu");
@@ -131,7 +131,7 @@
     show("top");
     $("top-rows").innerHTML = '<div class="lv-empty">Chargement…</div>';
     $("podium-top").innerHTML = "";
-    var p = state.eleve ? api({ action: "login", slug: state.eleve.slug, code: state.code })
+    var p = state.eleve ? api({ action: "login", slug: state.eleve.slug })
       .then(function (d) { state.me = d.me; }).catch(function () {}) : Promise.resolve();
     Promise.all([chargerTop(), p]).then(function () {
       var top = state.top;
@@ -165,64 +165,29 @@
     return s;
   }
 
-  /* ---------- Connexion ---------- */
+  /* ---------- Choix de l'élève (pas de code) ---------- */
   function choisirEleve(slug) {
     var e = BY_SLUG[slug];
     if (!e) return;
-    var saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem("livrets-session") || "null"); } catch (err) {}
     state.eleve = e;
-    if (saved && saved.slug === slug && saved.code) {
-      state.code = saved.code;
-      api({ action: "login", slug: slug, code: saved.code })
-        .then(function (d) { state.me = d.me; ouvrirMenu(); })
-        .catch(function () { demanderCode(); });
-      return;
-    }
-    demanderCode();
+    state.me = null;
+    ouvrirMenu();
+    api({ action: "login", slug: slug }).then(function (d) {
+      if (state.eleve === e) { state.me = d.me; majInfoMenu(); }
+    }).catch(function () {});
   }
-
-  var essaisCode = 0, bloqueJusqua = 0;
-  function demanderCode() {
-    $("code-alien").innerHTML = alienHtml(state.eleve);
-    $("code-name").textContent = state.eleve.name;
-    $("code-input").value = "";
-    $("code-error").textContent = "";
-    show("code");
-    setTimeout(function () { $("code-input").focus(); }, 50);
-  }
-
-  $("form-code").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var code = $("code-input").value.trim();
-    if (!code) return;
-    if (Date.now() < bloqueJusqua) {
-      $("code-error").textContent = "Trop d'essais. Attends un petit moment.";
-      return;
-    }
-    $("code-btn").disabled = true;
-    api({ action: "login", slug: state.eleve.slug, code: code }).then(function (d) {
-      essaisCode = 0;
-      state.code = code;
-      state.me = d.me;
-      try { sessionStorage.setItem("livrets-session", JSON.stringify({ slug: state.eleve.slug, code: code })); } catch (err) {}
-      ouvrirMenu();
-    }).catch(function (err) {
-      if (err.status === 401) {
-        essaisCode++;
-        if (essaisCode >= 5) { bloqueJusqua = Date.now() + 30000; essaisCode = 0; }
-        $("code-error").textContent = "Ce n'est pas le bon code. Vérifie ta petite carte !";
-      } else {
-        $("code-error").textContent = "Le serveur ne répond pas. Réessaie dans un instant.";
-      }
-    }).then(function () { $("code-btn").disabled = false; });
-  });
 
   /* ---------- Menu ---------- */
   var choix = {};
   function ouvrirMenu() {
     $("menu-alien").innerHTML = alienHtml(state.eleve);
     $("menu-name").textContent = "Salut " + state.eleve.name;
+    majInfoMenu();
+    renderChips();
+    show("menu");
+  }
+
+  function majInfoMenu() {
     var me = state.me;
     var info;
     if (!me || !me.best) info = "Pas encore de record au concours.";
@@ -230,8 +195,6 @@
     else if (me.inTop) info = "Ton record : <b>" + me.best + " points</b> · " + me.rank + (me.rank === 1 ? "er" : "e") + " du top 10";
     else info = "Ton record : <b>" + me.best + " points</b> · encore " + me.missing + " pour le top 10";
     $("menu-info").innerHTML = info;
-    renderChips();
-    show("menu");
   }
 
   function renderChips() {
@@ -265,8 +228,7 @@
   });
   $("btn-concours").addEventListener("click", function () { lancer({ mode: "concours", livrets: tousLesLivrets() }); });
   $("btn-changer").addEventListener("click", function () {
-    try { sessionStorage.removeItem("livrets-session"); } catch (err) {}
-    state.eleve = null; state.code = null; state.me = null;
+    state.eleve = null; state.me = null;
     show("accueil"); renderAccueil();
   });
 
@@ -418,7 +380,7 @@
     $("fin-msg").innerHTML = concours ? "Envoi de ton score…" : (total ? "Continue comme ça, chaque calcul compte !" : "");
     show("fin");
     if (!concours) return;
-    api({ action: "score", slug: state.eleve.slug, code: state.code, score: points }).then(function (d) {
+    api({ action: "score", slug: state.eleve.slug, score: points }).then(function (d) {
       state.me = d.me;
       var msg = d.newRecord && points > 0 ? "<b>Nouveau record !</b><br>" : "";
       $("fin-msg").innerHTML = msg + statutMessage(d.me);
@@ -476,7 +438,7 @@
     });
   });
   $("btn-top-retour").addEventListener("click", function () {
-    if (state.eleve && state.code) ouvrirMenu(); else { show("accueil"); renderAccueil(); }
+    if (state.eleve) ouvrirMenu(); else { show("accueil"); renderAccueil(); }
   });
 
   show("accueil");
