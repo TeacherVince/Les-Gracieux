@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<title>Défi des livrets — Les Gracieux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=optional" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="livrets-style.css">
+</head>
+<body class="livrets-page">
+
+<div id="star-field"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="index.html" class="brand">
+      <svg class="brand-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="20" r="9" stroke="#d9a95e" stroke-width="1.3"/>
+        <ellipse cx="18" cy="20" rx="16" ry="5.5" stroke="#d9a95e" stroke-width="1" transform="rotate(-20 18 20)"/>
+        <circle cx="32" cy="8" r="1.3" fill="#d9a95e"/>
+        <circle cx="7" cy="7" r="0.8" fill="#d9a95e"/>
+        <circle cx="35" cy="20" r="0.7" fill="#d9a95e"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">Les Gracieux</span>
+        <span class="brand-tagline">Portail de la classe</span>
+      </span>
+    </a>
+    <button class="nav-toggle" aria-label="Ouvrir le menu">☰</button>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="objectifs.html">Objectifs</a></li>
+        <li><a href="branches.html" class="active">Branches</a></li>
+        <li><a href="videos.html">Vidéos</a></li>
+        <li><a href="defis.html">Défis</a></li>
+        <li><a href="infos-pratiques.html">Infos pratiques</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="lv">
+
+  <!-- 1. Accueil : top 3 + liste des élèves -->
+  <section class="lv-screen" id="scr-accueil">
+    <a href="mathematiques.html" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+      Retour aux mathématiques
+    </a>
+    <h1 class="lv-title"><span class="spark">✦</span> Défi des livrets</h1>
+    <div class="lv-podium" id="podium-accueil"></div>
+    <h2 class="lv-sub">Qui es-tu ?</h2>
+    <div class="lv-eleves" id="liste-eleves"></div>
+  </section>
+
+  <!-- 2. Code secret -->
+  <section class="lv-screen" id="scr-code" hidden>
+    <button class="lv-link" type="button" data-go="accueil">← Ce n'est pas moi</button>
+    <form class="lv-panel lv-code" id="form-code" autocomplete="off">
+      <div class="lv-alien lv-alien-lg" id="code-alien"></div>
+      <div class="lv-code-name" id="code-name"></div>
+      <label for="code-input">Ton code secret</label>
+      <input id="code-input" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="ex. COMÈTE 47">
+      <p class="lv-error" id="code-error" role="alert"></p>
+      <button class="lv-btn lv-btn-gold" type="submit" id="code-btn">Entrer</button>
+    </form>
+  </section>
+
+  <!-- 3. Menu de l'élève -->
+  <section class="lv-screen" id="scr-menu" hidden>
+    <button class="lv-link" type="button" id="btn-changer">← Changer d'élève</button>
+    <h1 class="lv-title"><span class="spark">✦</span> Défi des livrets</h1>
+    <div class="lv-panel lv-me">
+      <div class="lv-alien" id="menu-alien"></div>
+      <div>
+        <div class="lv-me-name" id="menu-name"></div>
+        <div class="lv-me-info" id="menu-info"></div>
+      </div>
+    </div>
+
+    <button class="lv-concours" type="button" id="btn-concours">
+      <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="20" cy="22" r="14"/><path d="M20 22V14M16 4h8M20 4v4"/></svg>
+      <span class="lv-concours-txt">
+        <strong>Concours</strong>
+        <span>2 minutes à fond · livrets 1 à 10</span>
+        <em>Compte pour le top 10</em>
+      </span>
+      <span class="lv-arrow" aria-hidden="true">→</span>
+    </button>
+
+    <div class="lv-panel lv-train">
+      <div class="lv-train-head">
+        <svg viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="7"/><circle cx="15" cy="15" r="2" fill="currentColor"/></svg>
+        <div>
+          <strong>Entraînement</strong>
+          <span>Sans chrono, ne compte pas au classement</span>
+        </div>
+      </div>
+      <button class="lv-btn lv-btn-outline" type="button" id="btn-tous">Tous les livrets</button>
+      <p class="lv-hint">ou choisis ceux que tu veux réviser</p>
+      <div class="lv-chips" id="chips"></div>
+      <button class="lv-btn lv-btn-blue" type="button" id="btn-train" disabled>Choisis au moins un livret</button>
+    </div>
+
+    <button class="lv-panel lv-toplink" type="button" data-go="top">
+      <span>Voir le top 10 de la classe</span><span class="lv-arrow" aria-hidden="true">→</span>
+    </button>
+  </section>
+
+  <!-- 4. Décompte 3-2-1 -->
+  <section class="lv-screen lv-full" id="scr-compte" hidden>
+    <div class="lv-count" id="count" aria-live="assertive"></div>
+  </section>
+
+  <!-- 5. Partie -->
+  <section class="lv-screen lv-full" id="scr-jeu" hidden>
+    <div class="lv-game-top">
+      <button class="lv-link" type="button" id="btn-quitter">← Quitter</button>
+      <span class="lv-mode" id="jeu-mode"></span>
+    </div>
+    <div class="lv-panel lv-hud">
+      <div><small id="hud-label-temps">Temps</small><b class="lv-time" id="hud-temps">2:00</b></div>
+      <div class="lv-c"><small>Série</small><b class="lv-serie" id="hud-serie">×0</b></div>
+      <div class="lv-r"><small>Points</small><b id="hud-points">0</b></div>
+      <div class="lv-bar"><i id="hud-bar"></i></div>
+    </div>
+    <div class="lv-panel lv-question" id="question">
+      <div class="lv-calc" id="calc"></div>
+      <div class="lv-answer" id="answer"></div>
+      <div class="lv-feedback" id="feedback" aria-live="polite"></div>
+      <div class="lv-essais" aria-hidden="true"><span>Essais</span><i id="essai1"></i><i id="essai2"></i></div>
+    </div>
+    <div class="lv-keypad" id="keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="0" class="lv-zero">0</button><button type="button" data-k="del" class="lv-del" aria-label="Effacer">⌫</button>
+    </div>
+    <button class="lv-btn lv-btn-outline lv-finish" type="button" id="btn-terminer" hidden>Terminer l'entraînement</button>
+  </section>
+
+  <!-- 6. Fin de partie -->
+  <section class="lv-screen" id="scr-fin" hidden>
+    <div class="lv-panel lv-fin">
+      <div class="lv-fin-label" id="fin-label"></div>
+      <div class="lv-fin-score" id="fin-score"></div>
+      <div class="lv-fin-unit" id="fin-unit"></div>
+      <div class="lv-fin-msg" id="fin-msg"></div>
+    </div>
+    <div class="lv-fin-btns">
+      <button class="lv-btn lv-btn-gold" type="button" id="btn-recommencer">Recommencer</button>
+      <button class="lv-btn lv-btn-outline" type="button" id="btn-menu">Menu</button>
+    </div>
+  </section>
+
+  <!-- 7. Top 10 -->
+  <section class="lv-screen" id="scr-top" hidden>
+    <button class="lv-link" type="button" id="btn-top-retour">← Retour</button>
+    <h1 class="lv-title"><span class="spark">✦</span> Top 10</h1>
+    <p class="lv-lead">Meilleur score de chacun au concours</p>
+    <div class="lv-podium" id="podium-top"></div>
+    <div class="lv-rows" id="top-rows"></div>
+    <div class="lv-perso" id="top-perso" hidden></div>
+  </section>
+
+</main>
+
+<script src="build-info.js"></script>
+<script src="main.js"></script>
+<script src="livrets-eleves.js"></script>
+<script src="livrets-app.js"></script>
+</body>
+</html>

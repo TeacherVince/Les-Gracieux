@@ -191,6 +191,11 @@
   to = "/symetrix.html"
   status = 200
 
+[[redirects]]
+  from = "/livrets"
+  to = "/livrets.html"
+  status = 200
+
 # ancien nom du jeu : on renvoie vers PhotoCité
 [[redirects]]
   from = "/geoquest"

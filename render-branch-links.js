@@ -90,9 +90,9 @@
         }
         var mt = MEDIATHEQUE_BY_BRANCH[branche];
         cards =
-          row("https://script.google.com/macros/s/AKfycbyaJVlZheVHTY3VkXEiHiEbMo8tUSp3RBBh0FZjObLWysewnLj8nTeQqH9wFMqsbLRj/exec", "icon-gold",
+          row("livrets.html", "icon-gold",
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5"/><path d="M16 6h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4v3h-4z"/></svg>',
-            "Défi des livrets", "Les 6P de Morges-Est s'affrontent !", "", true) +
+            "Défi des livrets – Les Gracieux s\'affrontent !", "Concours de 2 minutes et entraînement, livret par livret.") +
           row("jeux-geometrie.html", "icon-blue",
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h8M15 9h6M9 9v6M15 15h6M3 15h8M15 3v6M9 15v6"/></svg>',
             "Jeux de géométrie", "Se repérer, s'orienter et construire des symétries en jouant.") +
@@ -164,14 +164,13 @@
             '<h3>Jeux de géométrie</h3>' +
             '<p>LabyCode, PhotoCité et GéoCodeur : se repérer et s\'orienter en jouant.</p>' +
           '</a>';
-        // Défi des livrets (application Google externe, ouverte dans un
-        // nouvel onglet).
+        // Défi des livrets (jeu du site : livrets.html).
         cards +=
-          '<a href="https://script.google.com/macros/s/AKfycbyaJVlZheVHTY3VkXEiHiEbMo8tUSp3RBBh0FZjObLWysewnLj8nTeQqH9wFMqsbLRj/exec" class="card" target="_blank" rel="noopener">' +
+          '<a href="livrets.html" class="card">' +
             '<div class="card-icon icon-gold">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5"/><path d="M16 6h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M8.5 20h7"/><path d="M10 17h4v3h-4z"/></svg>' +
             '</div>' +
-            '<h3>Défi des livrets ↗</h3>' +
+            '<h3>Défi des livrets – Les Gracieux s\'affrontent !</h3>' +
             '<p>S\'entraîner aux livrets en ligne et relever le défi.</p>' +
           '</a>';
       }

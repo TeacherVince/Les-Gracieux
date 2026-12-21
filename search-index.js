@@ -49,6 +49,7 @@
     { title: "Vidéos", url: "videos.html", description: "Les 4 médiathèques et les vidéos ponctuelles à regarder." },
     { title: "Médiathèque Français", url: "francais-mediatheque.html", description: "Grammaire, conjugaison, orthographe, vocabulaire en vidéo." },
     { title: "Médiathèque Mathématiques", url: "mathematiques-mediatheque.html", description: "Numération, calcul, mesures, géométrie en vidéo." },
+    { title: "Défi des livrets", url: "livrets.html", description: "Les Gracieux s'affrontent : concours de 2 minutes sur les livrets 1 à 10, entraînement et top 10 de la classe." },
     { title: "Jeux de géométrie", url: "jeux-geometrie.html", description: "LabyCode, PhotoCité, GéoCodeur, Symétrix, Axéo et Symétrap : se repérer, s'orienter, changer de point de vue et construire des symétries en jouant." },
     { title: "LabyCode", url: "labycode.html", description: "Construis un labyrinthe, explore-le et retrouve la sortie dans le noir grâce à ton code." },
     { title: "PhotoCité", url: "photocite.html", description: "Retrouve sur le plan d'où le photographe mystérieux a pris sa photo." },

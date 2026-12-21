@@ -70,8 +70,8 @@ window.CETTE_SEMAINE_DATA = {
     },
     {
       type: "defi",
-      text: "Défi des livrets : les 6P de Morges-Est s'affrontent !",
-      link: "https://script.google.com/macros/s/AKfycbyaJVlZheVHTY3VkXEiHiEbMo8tUSp3RBBh0FZjObLWysewnLj8nTeQqH9wFMqsbLRj/exec"
+      text: "Défi des livrets – Les Gracieux s'affrontent !",
+      link: "livrets.html"
     },
     {
       type: "divers",
