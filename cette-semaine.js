@@ -70,7 +70,7 @@ window.CETTE_SEMAINE_DATA = {
     },
     {
       type: "defi",
-      text: "Défi des livrets – Les Gracieux s'affrontent !",
+      text: "Défi des livrets\nLes Gracieux s'affrontent !",
       link: "livrets.html"
     },
     {
@@ -81,14 +81,10 @@ window.CETTE_SEMAINE_DATA = {
   ],
 
   devoirs: {
-    mardi: ["Piscine : prendre ses affaires"],
+    mardi: [],
     mercredi: [],
-    jeudi: [
-      "Français : fiche sur le passé composé",
-      { text: "Test de compréhension orale", test: true }
-    ],
-    vendredi: [
-      { text: "Concours de conjugaison : passé composé", test: true }
-    ]
+    jeudi: ["Vacances d'hiver"],
+    vendredi: ["Vacances d'hiver"],
+    note: "Bonnes vacances !"
   }
 };
